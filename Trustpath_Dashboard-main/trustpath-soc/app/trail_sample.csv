@@ -1,0 +1,11 @@
+ref,time,from,from_bank,to,to_bank,amount,channel
+633801000001,2026-12-01T09:10:00,rk.traders@sample,Bank B,old.supplier@sample,Bank A,7000,UPI
+633801000002,2026-12-01T10:02:00,customer.one@sample,Bank A,rk.traders@sample,Bank B,50000,UPI
+633801000003,2026-12-01T10:05:00,rk.traders@sample,Bank B,quickwork.jobs@sample,Bank C,30000,UPI
+633801000004,2026-12-01T10:06:00,rk.traders@sample,Bank B,s.kumar77@sample,Bank D,18000,IMPS
+633801000005,2026-12-01T10:11:00,quickwork.jobs@sample,Bank C,Cash at ATM,,20000,ATM
+633801000006,2026-12-01T10:14:00,quickwork.jobs@sample,Bank C,newshop.2211@sample,Bank A,8000,UPI
+633801000007,2026-12-01T10:19:00,s.kumar77@sample,Bank D,Crypto exchange,,15000,CRYPTO
+633801000008,2026-12-01T11:30:00,customer.two@sample,Bank C,grocer@sample,Bank A,650,UPI
+633801000009,2026-12-01T12:00:00,customer.three@sample,Bank D,gift.offers@sample,Bank C,12000,UPI
+633801000010,2026-12-01T12:03:00,gift.offers@sample,Bank C,newshop.2211@sample,Bank A,12000,UPI

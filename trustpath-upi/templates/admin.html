@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TrustPath Review Desk</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#f4f5f7; --card:#fff; --ink:#1d2433; --muted:#667085; --line:#e4e7ec; --brand:#0b57d0; --ok:#1f8a4c; --bad:#b42318; }
+  :root { color-scheme: dark; --bg:#020617; --card:#0f172a; --soft:#1e293b; --ink:#f1f5f9; --muted:#94a3b8; --line:#1e293b; --edge:#334155; --brand:#059669; --ok:#059669; --bad:#e11d48; --warn-ink:#fda4af; }
   * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: var(--bg); color: var(--ink); }
+  body { margin:0; font-family: Inter, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
   main { max-width: 760px; margin: 0 auto; padding: 20px 16px 60px; }
   h1 { font-size: 22px; margin: 0 0 4px; }
   h2 { font-size: 17px; margin: 26px 0 10px; }
@@ -16,26 +17,34 @@
   .hidden { display:none !important; }
   .top { display:flex; justify-content:space-between; align-items:center; gap: 12px; }
   label { display:block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
-  input { padding: 9px 10px; font-size: 15px; border:1px solid var(--line); border-radius: 8px; }
+  input, select { padding: 9px 10px; font: inherit; font-size: 15px; background: var(--bg); color: var(--ink); border:1px solid var(--edge); border-radius: 8px; }
   input.wide { width: 100%; }
-  button { font: inherit; padding: 9px 16px; border-radius: 8px; border:1px solid var(--line); background:#fff; cursor:pointer; white-space:nowrap; }
+  button { font: inherit; padding: 9px 16px; border-radius: 8px; border:1px solid var(--edge); background: var(--soft); color: var(--ink); cursor:pointer; white-space:nowrap; }
+  button:disabled { opacity: .4; cursor: not-allowed; }
   button.ok { background: var(--ok); color:#fff; border-color: var(--ok); }
   button.bad { background: var(--bad); color:#fff; border-color: var(--bad); }
   button.main { background: var(--brand); color:#fff; border-color: var(--brand); }
-  .story { white-space: pre-wrap; background:#f9fafb; border-radius: 8px; padding: 10px 12px; margin: 10px 0; font-size: 14px; line-height: 1.5; }
+  .story { white-space: pre-wrap; background: var(--bg); border-radius: 8px; padding: 10px 12px; margin: 10px 0; font-size: 14px; line-height: 1.5; }
   .meta { display:flex; flex-wrap:wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
   .files { display:flex; flex-wrap:wrap; gap: 10px; margin: 10px 0; }
   .files img { width: 120px; height: 90px; object-fit: cover; border-radius: 8px; border:1px solid var(--line); }
-  .files a.pdf { display:inline-block; padding: 8px 12px; border:1px solid var(--line); border-radius: 8px; font-size: 13px; text-decoration:none; color: var(--brand); }
+  .files a.pdf { display:inline-block; padding: 8px 12px; border:1px solid var(--line); border-radius: 8px; font-size: 13px; text-decoration:none; color: #6ee7b7; }
   .actions { display:flex; flex-wrap:wrap; gap: 10px; align-items:flex-end; margin-top: 12px; }
   .actions .grow { flex:1; min-width: 160px; }
   .pill { display:inline-block; padding: 2px 10px; border-radius: 10px; font-size: 12px; }
-  .pill.approved { background:#e3f5e9; color: var(--ok); } .pill.rejected { background:#fde8e6; color: var(--bad); }
+  .pill.approved { background:#064e3b; color:#6ee7b7; } .pill.rejected { background:#4c0519; color: var(--warn-ink); }
   .faces { display:flex; flex-wrap:wrap; gap: 10px; margin: 10px 0; }
   .faces figure { margin:0; text-align:center; font-size: 12px; color: var(--muted); }
-  .faces img { width: 130px; height: 100px; object-fit: contain; background:#f2f4f7; border-radius: 8px; border:1px solid var(--line); display:block; }
+  .faces img { width: 130px; height: 100px; object-fit: contain; background: var(--bg); border-radius: 8px; border:1px solid var(--line); display:block; }
   .faces figure.doc img { border: 2px solid var(--brand); }
-  .error { color: var(--bad); font-size: 14px; min-height: 18px; margin-top: 8px; }
+  .tabs { display:flex; flex-wrap:wrap; gap: 6px; margin-top: 16px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+  .tabs button[aria-selected="true"] { background: var(--brand); color:#fff; border-color: var(--brand); }
+  .badge { display:inline-block; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--edge); color: var(--ink); font-size: 12px; text-align:center; }
+  .badge.some { background: var(--bad); color:#fff; }
+  .embedded main { max-width: 1440px; padding-top: 12px; }
+  .embedded h1, .embedded .top .muted { display:none; }
+  .embedded .top { justify-content: flex-end; }
+  .error { color: var(--warn-ink); font-size: 14px; min-height: 18px; margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -58,28 +67,54 @@
   </div>
 
   <div id="desk" class="hidden">
-    <h2>Face checks the AI was not sure about (<span id="faces-count">0</span> waiting)</h2>
+    <nav class="tabs" role="tablist" aria-label="Review desk sections">
+      <button type="button" role="tab" data-tab="faces" aria-selected="true">Face checks <span class="badge" id="faces-count">0</span></button>
+      <button type="button" role="tab" data-tab="ids" aria-selected="false">ID photos</button>
+      <button type="button" role="tab" data-tab="approvals" aria-selected="false">Payment approvals <span class="badge" id="approvals-count">0</span></button>
+      <button type="button" role="tab" data-tab="news" aria-selected="false">News reports <span class="badge" id="pending-count">0</span></button>
+      <button type="button" role="tab" data-tab="payees" aria-selected="false">Reported payees</button>
+      <button type="button" role="tab" data-tab="users" aria-selected="false">Users</button>
+    </nav>
+    <section data-panel="faces">
+    <h2>Face checks the AI was not sure about</h2>
     <div class="muted">These users are inside the app with payments off. Compare the camera pictures with the ID photo (blue border). Approve only if it is clearly the same person and the head turned both ways.</div>
     <div class="error" id="faces-ai"></div>
     <div id="faces"></div>
+    </section>
+    <section data-panel="ids" class="hidden">
     <h2>DigiLocker ID photos (demo)</h2>
     <div class="muted">Stand-in for the Aadhaar and PAN photos DigiLocker holds. Use only photos of people who agreed. They are saved on this computer.</div>
     <div id="idphotos"></div>
+    </section>
+    <section data-panel="approvals" class="hidden">
     <h2>Verification calls (<span id="calls-count">0</span> waiting)</h2>
     <div class="muted">New accounts (under 24 hours old) asking to pay over ₹10,000. Call the user, check their details, then approve or decline.</div>
     <div id="calls"></div>
     <h2>Calls to trusted persons (<span id="family-count">0</span> waiting)</h2>
     <div class="muted">Demo stand-in for the phone call: the trusted person hears who is being paid and how much, and presses 1 to approve or 2 to decline.</div>
     <div id="family"></div>
-    <h2>Waiting for review (<span id="pending-count">0</span>)</h2>
+    </section>
+    <section data-panel="news" class="hidden">
+    <h2>Waiting for review</h2>
     <div id="pending"></div>
     <h2>Already reviewed</h2>
     <div id="done"></div>
+    </section>
+    <section data-panel="payees" class="hidden">
+    <h2>Reported payees</h2>
+    <div class="muted">Reports from users lower a payee's star rating in the app.</div>
+    <div id="payees"></div>
+    </section>
+    <section data-panel="users" class="hidden">
+    <h2>Users</h2>
+    <div id="users"></div>
+    </section>
   </div>
 </main>
 
 <script>
 const $ = (id) => document.getElementById(id);
+if (window.parent !== window) document.documentElement.classList.add("embedded");
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 async function api(path, body) {
@@ -141,14 +176,20 @@ function figure(src, label, cls) {
   return `<figure class="${cls || ""}"><img src="${esc(src)}" alt="${esc(label)}"><figcaption>${esc(label)}</figcaption></figure>`;
 }
 
+function uploadControls(who) {
+  return `<select class="doc" aria-label="Document"><option value="aadhaar">Aadhaar</option><option value="pan">PAN</option></select>
+    <input type="file" class="photo" accept="image/jpeg,image/png" aria-label="ID photo of ${esc(who)}"><button class="main" data-upload>Save photo</button>`;
+}
+
 function faceCard(a) {
   const camera = a.turns.filter((k) => a.frames[k]).map((k) => figure(a.frames[k], k === "center" ? "Front" : "Asked: turn " + k));
   const docs = Object.entries(a.docs).map(([k, v]) => figure(v, "ID: " + k, "doc"));
-  return `<div class="card" data-face="${a.id}"><div><b>${esc(a.who)}</b> is waiting to be verified (payments off)</div>
+  return `<div class="card" data-face="${a.id}" data-phone="${esc(a.phone)}"><div><b>${esc(a.who)}</b> is waiting to be verified (payments off)</div>
     <div class="meta"><span>${esc(a.created)}</span><span>${a.score === null ? "No AI score" : "AI similarity " + Number(a.score).toFixed(2)}</span></div>
     <div class="story">${esc(a.reason)}</div>
     <div class="faces">${camera.concat(docs).join("")}</div>
-    ${docs.length ? "" : '<div class="error">No ID photo to compare with. Add one below to enable approval.</div>'}
+    ${docs.length ? "" : `<div class="error">Approve is off because there is no ID photo to compare with. Add the photo from their Aadhaar or PAN card here.</div>
+    <div class="actions">${uploadControls(a.who)}</div>`}
     <div class="actions"><button class="ok" data-faceact="approved" ${docs.length ? "" : "disabled"}>Same person, approve</button><button class="bad" data-faceact="declined">Decline</button></div>
     <div class="error"></div></div>`;
 }
@@ -156,8 +197,7 @@ function faceCard(a) {
 function personCard(p) {
   return `<div class="card" data-phone="${esc(p.phone)}"><b>${esc(p.name)}</b> (${esc(p.phone)})
     <div class="faces">${Object.entries(p.docs).map(([k, v]) => figure(v, k, "doc")).join("") || '<div class="muted">No ID photo yet.</div>'}</div>
-    <div class="actions"><select class="doc" aria-label="Document"><option value="aadhaar">Aadhaar</option><option value="pan">PAN</option></select>
-      <input type="file" class="photo" accept="image/jpeg,image/png" aria-label="ID photo of ${esc(p.name)}"><button class="main" data-upload>Save photo</button></div>
+    <div class="actions">${uploadControls(p.name)}</div>
     <div class="error"></div></div>`;
 }
 
@@ -167,13 +207,53 @@ async function loadFaces() {
   const res = await api("/api/admin/faces");
   if (!res.ok) return;
   const waiting = JSON.stringify(res.data.waiting), people = JSON.stringify(res.data.people);
-  $("faces-count").textContent = res.data.waiting.length;
+  count("faces-count", res.data.waiting.length);
   $("faces-ai").textContent = res.data.ai ? "" : "The AI model is not available: every face check comes here.";
   if (waiting !== facesSeen) $("faces").innerHTML = res.data.waiting.map(faceCard).join("") || '<div class="muted">Nothing waiting.</div>';
   if (people !== peopleSeen) $("idphotos").innerHTML = res.data.people.map(personCard).join("");
   facesSeen = waiting; peopleSeen = people;
 }
-setInterval(() => { if (!$("desk").classList.contains("hidden")) loadFaces(); }, 4000);
+// Everything refreshes by itself, so a new request from the app appears without reloading.
+setInterval(() => { if (!$("desk").classList.contains("hidden")) load(); }, 4000);
+
+function count(id, n) {
+  $(id).textContent = n;
+  $(id).classList.toggle("some", n > 0);
+  // the fraud dashboard shows this total when the desk is inside it; only a number leaves this page
+  const total = ["faces-count", "approvals-count", "pending-count"].reduce((sum, k) => sum + Number($(k).textContent), 0);
+  if (window.parent !== window) window.parent.postMessage({ trustpathWaiting: total }, "*");
+}
+
+// Redraw a list only when it changed, keeping anything half typed in it.
+const painted = {};
+function paint(id, html) {
+  if (painted[id] === html) return;
+  const keep = {};
+  $(id).querySelectorAll("[data-id] input").forEach((i) => keep[i.closest("[data-id]").dataset.id + i.className] = i.value);
+  $(id).innerHTML = painted[id] = html;
+  $(id).querySelectorAll("[data-id] input").forEach((i) => {
+    const v = keep[i.closest("[data-id]").dataset.id + i.className];
+    if (v !== undefined) i.value = v;
+  });
+}
+
+function payeeCard(p) {
+  return `<div class="card"><b>${esc(p.name)}</b> <span class="muted">${esc(p.vpa)}</span>
+    <div class="meta"><span>${Number(p.reports)} report(s)</span><span>${Number(p.from_users)} from users in this session</span><span>${p.rating ? "Rating " + Number(p.rating) + "/5" : "Not rated"}</span></div></div>`;
+}
+
+function userCard(u) {
+  return `<div class="card"><b>${esc(u.name)}</b> <span class="muted">${esc(u.phone)} · ${esc(u.vpa)}</span>
+    <div class="meta"><span>${u.setup ? "Set up" : "Not set up yet"}</span><span>${u.face_pending ? "Face check waiting (payments off)" : "No face check waiting"}</span>
+    <span>Trusted person: ${esc(u.trusted || "none")}</span><span>${Number(u.points)} points</span>${u.locked ? "<span>Locked after failed tries</span>" : ""}</div></div>`;
+}
+
+document.querySelector(".tabs").onclick = (e) => {
+  const tab = e.target.closest("[data-tab]");
+  if (!tab) return;
+  document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", b === tab));
+  document.querySelectorAll("[data-panel]").forEach((p) => p.classList.toggle("hidden", p.dataset.panel !== tab.dataset.tab));
+};
 
 $("faces").onclick = async (e) => {
   const btn = e.target.closest("[data-faceact]");
@@ -184,12 +264,12 @@ $("faces").onclick = async (e) => {
   loadFaces();
 };
 
-$("idphotos").onclick = async (e) => {
+async function saveIdPhoto(e) {
   const btn = e.target.closest("[data-upload]");
   if (!btn) return;
   const card = btn.closest("[data-phone]");
   const file = card.querySelector(".photo").files[0];
-  const error = card.querySelector(".error");
+  const error = card.querySelector(".error:last-child");
   if (!file) { error.textContent = "Choose a photo first"; return; }
   const form = new FormData();
   form.append("phone", card.dataset.phone);
@@ -199,7 +279,9 @@ $("idphotos").onclick = async (e) => {
   const r = await fetch("/api/admin/idphoto", { method: "POST", body: form });
   if (!r.ok) { error.textContent = (await r.json().catch(() => ({}))).error || "Could not save"; return; }
   loadFaces();
-};
+}
+$("idphotos").onclick = saveIdPhoto;
+$("faces").addEventListener("click", saveIdPhoto);
 
 async function load() {
   const res = await api("/api/admin/queue");
@@ -208,13 +290,18 @@ async function load() {
   $("desk").classList.remove("hidden");
   $("logout").classList.remove("hidden");
   loadFaces();
-  $("calls-count").textContent = res.data.calls.filter((c) => c.status === "pending").length;
-  $("calls").innerHTML = res.data.calls.map(callCard).join("") || '<div class="muted">No calls needed.</div>';
-  $("family-count").textContent = res.data.family.filter((c) => c.status === "pending").length;
-  $("family").innerHTML = res.data.family.map(familyCard).join("") || '<div class="muted">No calls yet.</div>';
-  $("pending-count").textContent = res.data.pending.length;
-  $("pending").innerHTML = res.data.pending.map(pendingCard).join("") || '<div class="muted">Nothing waiting. Nice.</div>';
-  $("done").innerHTML = res.data.done.map(doneCard).join("") || '<div class="muted">No reviews yet.</div>';
+  const calls = res.data.calls.filter((c) => c.status === "pending").length;
+  const family = res.data.family.filter((c) => c.status === "pending").length;
+  $("calls-count").textContent = calls;
+  $("family-count").textContent = family;
+  count("approvals-count", calls + family);
+  count("pending-count", res.data.pending.length);
+  paint("calls", res.data.calls.map(callCard).join("") || '<div class="muted">No calls needed.</div>');
+  paint("family", res.data.family.map(familyCard).join("") || '<div class="muted">No calls yet.</div>');
+  paint("pending", res.data.pending.map(pendingCard).join("") || '<div class="muted">Nothing waiting. Nice.</div>');
+  paint("done", res.data.done.map(doneCard).join("") || '<div class="muted">No reviews yet.</div>');
+  paint("payees", res.data.payees.map(payeeCard).join("") || '<div class="muted">No reports yet.</div>');
+  paint("users", res.data.users.map(userCard).join(""));
 }
 
 $("login-form").onsubmit = async (e) => {

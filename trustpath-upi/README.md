@@ -105,3 +105,14 @@ Setup on another computer: `pip install opencv-python-headless`, and put
 If the camera fails during a demo, start the app with `TRUSTPATH_FACE=off` to skip the check.
 
 Limits: no depth or deepfake detection; the thresholds are not measured on real ID cards.
+
+## Verified merchants
+
+A payment to a verified shop or biller with no reports is never blocked outright by the risk score:
+a score of 75 or more becomes Pause, and the user can confirm after checking.
+
+## Review desk
+
+`/admin` has tabs for face checks, ID photos, payment approvals, news reports, reported payees and users, and
+refreshes itself. The fraud dashboard shows the same page under its "Review desk" tab (app on port 5000,
+reviewer password needed). Blocked phones and face mismatches also appear in the dashboard's attack alerts.

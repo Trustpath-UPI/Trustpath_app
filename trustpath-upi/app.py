@@ -582,6 +582,7 @@ def decide_face(a):
         FACE_FAILS[a["user"]] = (0, time.time() + LOCK_SECONDS) if count >= 3 else (count, 0)
         FACE_PENDING.pop(session.pop("face", None), None)
         notify(a["user"], "A login was stopped because the face did not match your ID photo")
+        raise_alert("FACE_MISMATCH", 80, detail="Face did not match the ID photo at login", who=a["user"])
         return jsonify(status="rejected")
     if a["doubts"]:
         return to_review(a, "; ".join(sorted(set(a["doubts"]))))
@@ -665,7 +666,7 @@ def admin_faces():
     def docs(phone):
         return {doc: data_url(p.read_bytes(), FILE_TYPES[p.suffix[1:]][1]) for doc, p in id_photos(phone).items()}
 
-    waiting = [{"id": a["id"], "who": f"{USERS[a['user']]['name']} ({USERS[a['user']]['phone']})",
+    waiting = [{"id": a["id"], "phone": USERS[a["user"]]["phone"], "who": f"{USERS[a['user']]['name']} ({USERS[a['user']]['phone']})",
                 "reason": a["reason"], "score": a["score"], "created": a["created"], "turns": a["steps"],
                 "frames": {k: data_url(v) for k, v in a["frames"].items()},
                 "docs": docs(USERS[a["user"]]["phone"])}
@@ -1153,6 +1154,11 @@ def pay():
 
     score, reasons, payee = assess(name, sender, vpa, amount, signals)
     decision = decide(score, sender, amount)
+    stats = payee_stats(vpa) or {}
+    # A genuine shop paid during an ordinary call must not be a dead end. Any report takes this away.
+    if decision == "Protect" and stats.get("merchant") and not stats.get("reports"):
+        decision = "Pause"
+        reasons.append("Verified merchant: you can continue after checking")
     if decision == "Pause" and score < 55:
         reasons.append("Payments over ₹10,000 from a new account need a phone-call confirmation")
 
@@ -1187,7 +1193,7 @@ def pay():
         notify(recipient, f"Received {rupees(amount)} from {sender['name']}")
     if req:
         req["status"] = "paid"
-    if (payee_stats(vpa) or {}).get("merchant"):
+    if stats.get("merchant"):
         points = amount * MERCHANT_PER_100 // 100
         award(name, points, "paying a merchant")
         result["points"] = points
@@ -1224,9 +1230,9 @@ DECOY = "Temporary network error"
 TAMPER_FLAGS = ("repackaged_apk", "debugger_attached", "frida_detected")
 
 
-def raise_alert(kind, score, flags=(), detail="", lock=False):
+def raise_alert(kind, score, flags=(), detail="", lock=False, who=None):
     """Open a forensic case and send it to the dashboard. `lock` logs the user out everywhere."""
-    name = session.get("user")
+    name = who or session.get("user")
     if lock and name:
         SESSION_VERSION[name] = SESSION_VERSION.get(name, 0) + 1
         PAY_TOKENS.pop(name, None)
@@ -1529,7 +1535,10 @@ def get_file(name):
 
 @app.get("/admin")
 def admin_page():
-    return render_template("admin.html")
+    resp = app.make_response(render_template("admin.html"))
+    # only the fraud dashboard on this computer may show the review desk inside its own page
+    resp.headers["Content-Security-Policy"] = f"frame-ancestors 'self' {SOC_URL} http://localhost:8000"
+    return resp
 
 
 @app.post("/api/admin/login")
@@ -1565,7 +1574,17 @@ def admin_queue():
     family = [{**c, "who": f"{USERS[c['user']]['name']} ({USERS[c['user']]['phone']})",
                "trusted": f"{USERS[c['user']]['trusted']['name']} ({USERS[c['user']]['trusted']['phone']})",
                "payee": payee_info(c["vpa"])["name"]} for c in FAMILY_CALLS]
-    return jsonify(pending=pending, done=done, calls=calls, family=family)
+    payees = [{"vpa": v, "name": payee_info(v)["name"], "reports": n, "rating": payee_rating(v)["rating"],
+               "from_users": len(REPORTERS.get(v, ()))}
+              for v, n in sorted(REPORTS.items(), key=lambda item: -item[1])]
+    now = time.time()
+    users = [{"name": u["name"], "phone": u["phone"], "vpa": u["vpa"], "setup": u["verified"], "points": u["points"],
+              "trusted": u["trusted"]["status"] if u["trusted"] else None,
+              "face_pending": any(a["user"] == n and a["status"] == "review" and a["expires"] >= now
+                                  for a in list(FACE_PENDING.values())),
+              "locked": PIN_FAILS.get(u["phone"], (0, 0))[1] > now or FACE_FAILS.get(n, (0, 0))[1] > now}
+             for n, u in USERS.items()]
+    return jsonify(pending=pending, done=done, calls=calls, family=family, payees=payees, users=users)
 
 
 @app.post("/api/admin/family")
@@ -1667,6 +1686,7 @@ def device_check():
     session["device"] = "ok" if ok else "blocked"
     if ok:
         return jsonify(ok=True)
+    raise_alert("DEVICE_BLOCKED", 70, detail="A phone failed the bootloader check")
     return jsonify(ok=False, code="device_blocked",
                    message="This phone's bootloader is unlocked or has been changed, so it cannot be trusted. "
                            "For your safety you cannot use TrustPath UPI on it."), 403

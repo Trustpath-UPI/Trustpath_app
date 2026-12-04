@@ -913,6 +913,7 @@ Object.assign(T.hi, {
 });
 // Risk reasons and result messages arrive from the server in English. {1}, {2}... are the parts that change.
 const SERVER_TEXT = [
+  [/^Verified merchant: you can continue after checking$/, "ಪರಿಶೀಲಿತ ವ್ಯಾಪಾರಿ: ಪರಿಶೀಲಿಸಿದ ನಂತರ ಮುಂದುವರಿಯಬಹುದು", "सत्यापित व्यापारी: जाँचने के बाद आगे बढ़ सकते हैं"],
   [/^Payments and security changes are off until TrustPath checks your face$/, "TrustPath ನಿಮ್ಮ ಮುಖ ಪರಿಶೀಲಿಸುವವರೆಗೆ ಪಾವತಿ ಮತ್ತು ಭದ್ರತಾ ಬದಲಾವಣೆಗಳು ಬಂದ್", "TrustPath के चेहरा जाँचने तक भुगतान और सुरक्षा बदलाव बंद हैं"],
   [/^TrustPath could not verify your face\. You have been logged out$/, "TrustPath ಗೆ ನಿಮ್ಮ ಮುಖ ಪರಿಶೀಲಿಸಲು ಆಗಲಿಲ್ಲ. ನೀವು ಲಾಗ್ ಔಟ್ ಆಗಿದ್ದೀರಿ", "TrustPath आपके चेहरे की पुष्टि नहीं कर सका। आप लॉग आउट हो गए हैं"],
   [/^TrustPath verified your face\. Payments are on$/, "TrustPath ನಿಮ್ಮ ಮುಖ ಪರಿಶೀಲಿಸಿದೆ. ಪಾವತಿಗಳು ಚಾಲೂ", "TrustPath ने आपका चेहरा सत्यापित किया। भुगतान चालू हैं"],

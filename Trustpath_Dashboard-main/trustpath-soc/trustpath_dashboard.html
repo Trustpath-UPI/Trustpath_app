@@ -112,7 +112,30 @@
     </div>
   </header>
 
-  <main class="max-w-[1440px] mx-auto px-4 py-5 space-y-5">
+  <nav class="max-w-[1440px] mx-auto px-4 pt-3 flex gap-2" aria-label="Dashboard sections">
+    <button id="tabPayments" type="button" aria-pressed="true" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 aria-pressed:bg-emerald-600 aria-pressed:text-white">Payments &amp; alerts</button>
+    <button id="tabDesk" type="button" aria-pressed="false" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 aria-pressed:bg-emerald-600 aria-pressed:text-white">Review desk (from the app) <span id="deskBadge" class="hidden ml-1 px-1.5 rounded-full bg-rose-600 text-white"></span></button>
+    <button id="tabTrail" type="button" aria-pressed="false" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 aria-pressed:bg-emerald-600 aria-pressed:text-white">Money trail</button>
+  </nav>
+  <section id="trailView" class="hidden max-w-[1440px] mx-auto px-4 py-4 space-y-4">
+    <p class="text-xs text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2"><strong>Made-up example data.</strong> These accounts and payments are not real and are not linked to the UPI app.</p>
+    <form id="trailForm" class="flex flex-wrap items-end gap-2">
+      <div>
+        <label for="trailRef" class="block text-xs font-medium text-slate-300 mb-1">Reference number of the fraud payment</label>
+        <input id="trailRef" required inputmode="numeric" value="633801000002" class="w-64 max-w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      </div>
+      <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">Trace the money</button>
+      <span class="text-[11px] text-slate-400 pb-2">Other example: 633801000009</span>
+    </form>
+    <div id="trailResult" aria-live="polite" class="space-y-4"></div>
+  </section>
+  <section id="deskView" class="hidden max-w-[1440px] mx-auto px-4 py-4">
+    <p class="text-xs text-slate-300 mb-2">Face checks, ID photos, payment approvals, news reports, reported payees and users, straight from the UPI app. The app must be running; sign in with the reviewer password.
+      <a id="deskLink" class="underline text-emerald-300" target="_blank" rel="noopener">Open in its own tab</a></p>
+    <iframe id="deskFrame" title="TrustPath review desk" class="w-full rounded-xl bg-slate-950 border border-slate-800" style="height: calc(100vh - 190px); min-height: 520px"></iframe>
+  </section>
+
+  <main id="paymentsView" class="max-w-[1440px] mx-auto px-4 py-5 space-y-5">
     <details class="bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-xs text-slate-300">
       <summary class="cursor-pointer font-semibold text-white">How to read this dashboard</summary>
       <ol class="list-decimal pl-5 mt-2 space-y-1">
@@ -152,7 +175,7 @@
     <section id="trapPanel" class="hidden bg-rose-950/40 border border-rose-700 rounded-2xl overflow-hidden">
       <div class="px-4 py-3 border-b border-rose-800">
         <h2 class="text-sm font-bold text-white">Attack alerts (<span id="trapCount">0</span>)</h2>
-        <p class="text-[11px] text-rose-200">Traps and tamper checks in the app. Download a case to hand to 1930 or the police.</p>
+        <p class="text-[11px] text-rose-200">Traps, tamper checks, blocked phones and face mismatches in the app. Download a case to hand to 1930 or the police.</p>
       </div>
       <div id="trapList" class="max-h-[260px] overflow-y-auto divide-y divide-rose-900"></div>
     </section>
@@ -587,7 +610,9 @@
       HONEYPOT_TRAP: 'HONEYPOT TRAP: someone called the hidden bait route',
       RASP_TAMPER: 'Tampered app reported',
       RASP_TOKEN_DELAY_REPLAY: 'Payment token used too late',
-      RASP_TOKEN_REPLAY: 'Payment sent without a valid token'
+      RASP_TOKEN_REPLAY: 'Payment sent without a valid token',
+      FACE_MISMATCH: 'Face did not match at login',
+      DEVICE_BLOCKED: 'Unlocked or changed phone blocked'
     };
     let trapSeen = '';
 
@@ -794,6 +819,92 @@
       el('dashboardApp').classList.add('hidden');
       el('loginScreen').classList.remove('hidden');
       showToast('Signed out of TrustPath SOC.');
+    });
+
+    // The review desk is served by the UPI app. Same host name as this page, so its sign-in cookie works.
+    const APP_ORIGIN = `http://${location.hostname || '127.0.0.1'}:5000`;
+    el('deskLink').href = APP_ORIGIN + '/admin';
+    const TABS = { tabPayments: 'paymentsView', tabDesk: 'deskView', tabTrail: 'trailView' };
+    function showTab(tab) {
+      Object.entries(TABS).forEach(([button, view]) => {
+        el(view).classList.toggle('hidden', button !== tab);
+        el(button).setAttribute('aria-pressed', button === tab);
+      });
+      if (tab === 'tabDesk' && !el('deskFrame').src) el('deskFrame').src = APP_ORIGIN + '/admin';
+    }
+    Object.keys(TABS).forEach(tab => el(tab).addEventListener('click', () => showTab(tab)));
+
+    // Money trail. Names from the data are escaped because they are inserted as HTML.
+    function renderTrail(t) {
+      const card = (label, value, cls) => `<div class="bg-slate-900 border border-slate-800 rounded-xl p-3 min-w-0 break-words"><div class="text-[11px] text-slate-400">${label}</div><div class="text-xl font-bold ${cls}">${value}</div></div>`;
+      const hops = [...new Set(t.steps.map(s => s.hop))].sort((a, b) => a - b);
+      el('trailResult').innerHTML = `
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          ${card('Stolen from ' + esc(t.victim), money(t.lost), 'text-white')}
+          ${card('Likely still in accounts', money(t.still_held), 'text-emerald-300')}
+          ${card('Withdrawn or turned to crypto', money(t.gone), 'text-rose-300')}
+          ${card(t.returned ? 'Sent back to the victim' : 'Accounts to ask to freeze', t.returned ? money(t.returned) : t.freeze.length, 'text-white')}
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+          <h2 class="text-sm font-bold text-white">Where the money went</h2>
+          ${hops.map(h => `
+            <div style="margin-left:${Math.min(h - 1, 5) * 20}px">
+              <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Step ${h}</h3>
+              <ul class="space-y-1">${t.steps.filter(s => s.hop === h).map(s => `
+                <li class="border-l-2 ${s.left_banks ? 'border-rose-500' : 'border-emerald-500'} bg-slate-950 rounded-r-lg px-3 py-2 text-xs">
+                  <span class="break-all">${esc(s.from)} &rarr; <strong class="text-white">${esc(s.to)}</strong></span>
+                  <span class="font-bold text-white"> ${money(s.stolen)}</span>
+                  <div class="text-[11px] text-slate-400">${esc(s.channel)} · ref ${esc(s.ref)} · ${s.minutes ? s.minutes + ' min after the fraud' : 'the fraud payment'}${s.stolen < s.amount ? ' · part of a ' + money(s.amount) + ' payment' : ''}${s.left_banks ? ' · <span class="text-rose-300">cannot be frozen</span>' : ''}</div>
+                </li>`).join('')}
+              </ul>
+            </div>`).join('')}
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <h2 class="text-sm font-bold text-white mb-2">Accounts to ask to freeze (largest first)</h2>
+          <ul class="space-y-1 text-xs">${t.freeze.map(f => `<li><strong class="text-white break-all">${esc(f.account)}</strong> (${esc(f.bank)}, step ${f.hop}): about ${money(f.amount)}</li>`).join('') || '<li>No stolen money is left in any account.</li>'}</ul>
+          <p class="text-[11px] text-slate-400 mt-2">Estimates: they assume the stolen money left each account first. Receiving it does not by itself prove the holder is part of the fraud.</p>
+          <button id="trailDownload" type="button" class="mt-3 px-3 py-2 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white">Download trail (for 1930 / police)</button>
+        </div>`;
+      el('trailDownload').addEventListener('click', () => downloadTrail(t));
+    }
+
+    function downloadTrail(t) {
+      // A leading = + - @ would run as a formula when the file is opened in a spreadsheet.
+      const cell = (v) => `"${String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+      const rows = [
+        ['MADE-UP EXAMPLE DATA'],
+        ['Fraud payment', t.ref, 'Time', t.time, 'Victim', t.victim],
+        ['Stolen', t.lost, 'Likely still held', t.still_held, 'Left the banks', t.gone, 'Returned', t.returned],
+        [],
+        ['Step', 'Time', 'Reference', 'From', 'From bank', 'To', 'To bank', 'Channel', 'Payment amount', 'Stolen part (estimate)'],
+        ...t.steps.map(s => [s.hop, s.time, s.ref, s.from, s.from_bank, s.to, s.to_bank, s.channel, s.amount, s.stolen]),
+        [],
+        ['Account to freeze', 'Bank', 'Step', 'Amount (estimate)'],
+        ...t.freeze.map(f => [f.account, f.bank, f.hop, f.amount])
+      ];
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
+      link.download = `money-trail-${t.ref}.csv`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    el('trailForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const say = (text) => { el('trailResult').innerHTML = `<p class="text-xs text-rose-300">${text}</p>`; };
+      try {
+        const res = await fetch('/v1/trail?ref=' + encodeURIComponent(el('trailRef').value.trim()));
+        if (res.status === 404) return say('No payment with that reference in the data. If you just updated the dashboard, restart it.');
+        if (!res.ok) return say('The trail could not be loaded.');
+        renderTrail(await res.json());
+      } catch {
+        say('The dashboard server is not reachable.');
+      }
+    });
+    window.addEventListener('message', (e) => {
+      if (e.origin !== APP_ORIGIN || !Number.isInteger(e.data?.trustpathWaiting)) return;
+      el('deskBadge').textContent = e.data.trustpathWaiting;
+      el('deskBadge').classList.toggle('hidden', !e.data.trustpathWaiting);
     });
 
     renderAll();

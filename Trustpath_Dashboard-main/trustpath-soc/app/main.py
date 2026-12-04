@@ -2,7 +2,7 @@ import asyncio
 from collections import deque
 from pathlib import Path
 import time
-from fastapi import BackgroundTasks, FastAPI
+from fastapi import BackgroundTasks, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 
@@ -12,6 +12,7 @@ from app.features import assemble_feature_vector, compute_b1_b6
 from app.outbreak import OutbreakDetector
 from app.schemas import AppAlert, AppEvent, DuressRequest, DuressResponse, ScoreRequest, ScoreResponse
 from app.scoring import ScoringEngine
+from app import trail
 
 app = FastAPI(title="TrustPath — Payment Intent & Device-Threat Firewall", version="1.0.0")
 
@@ -80,6 +81,15 @@ async def add_app_alert(alert: AppAlert) -> dict:
 @app.get("/v1/alerts")
 async def list_app_alerts() -> dict:
     return {"alerts": list(app_alerts)}
+
+
+# shortcut: open like the other /v1 routes and serves made-up data; real account data needs a signed-in user first.
+@app.get("/v1/trail")
+def money_trail(ref: str) -> dict:
+    result = trail.trace(trail.load(), ref.strip())
+    if result is None:
+        raise HTTPException(status_code=404, detail="No payment with that reference")
+    return result
 
 
 @app.get("/v1/outbreaks")

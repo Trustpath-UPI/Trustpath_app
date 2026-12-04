@@ -125,7 +125,8 @@ class AppAlert(BaseModel):
     """A trap or tamper case raised by the TrustPath UPI app."""
 
     case_id: str = Field(..., max_length=40)
-    kind: Literal["HONEYPOT_TRAP", "RASP_TAMPER", "RASP_TOKEN_DELAY_REPLAY", "RASP_TOKEN_REPLAY"]
+    kind: Literal["HONEYPOT_TRAP", "RASP_TAMPER", "RASP_TOKEN_DELAY_REPLAY", "RASP_TOKEN_REPLAY",
+                  "FACE_MISMATCH", "DEVICE_BLOCKED"]
     score: int = Field(..., ge=0, le=100)
     user: str = Field(..., max_length=40)
     ip: str = Field(..., max_length=64)

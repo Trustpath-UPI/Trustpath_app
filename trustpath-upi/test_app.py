@@ -1182,3 +1182,29 @@ def test_safety_bonus_is_given_once(client):
     trustpath.award_once("senior", "adding a trusted person")
     trustpath.award_once("senior", "adding a trusted person")
     assert trustpath.USERS["senior"]["points"] == trustpath.SAFETY_BONUS
+
+
+@pytest.mark.parametrize("reports, expected", [(0, "Pause"), (1, "Protect")])
+def test_verified_merchant_pauses_instead_of_blocking_unless_reported(client, reports, expected):
+    trustpath.REPORTS["electricity@mockbank"] = reports
+    body = {"vpa": "electricity@mockbank", "amount": 12000, "ref": "CN12345",
+            "signals": {"active_call": True, "sms_reader": True}}
+    first = pay(client, **body).get_json()
+    assert first["score"] >= 75 and first["decision"] == expected and first["paid"] is False
+    assert pay(client, **body, confirmed=True).get_json()["paid"] is (expected == "Pause")
+
+
+def test_review_desk_gets_everything_from_the_app():
+    trustpath.CASES.clear()
+    with trustpath.app.test_client() as c:
+        login_pin(c, "senior")
+        c.post("/api/report", json={"vpa": "shop.new@mockbank"})
+        c.post("/api/device/check", json={"verdict": {"verified_boot_state": "orange"}})
+    assert [x["kind"] for x in trustpath.CASES] == ["DEVICE_BLOCKED"]
+    admin = trustpath.app.test_client()
+    assert "frame-ancestors" in admin.get("/admin").headers["Content-Security-Policy"]
+    admin.post("/api/admin/login", json={"password": trustpath.ADMIN_PASSWORD})
+    q = admin.get("/api/admin/queue").get_json()
+    assert next(p for p in q["payees"] if p["vpa"] == "shop.new@mockbank")["from_users"] == 1
+    assert {u["phone"] for u in q["users"]} == {"9000000001", "9000000002"}
+    assert not any("pin" in u for u in q["users"])

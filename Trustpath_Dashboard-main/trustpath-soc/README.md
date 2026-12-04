@@ -32,3 +32,11 @@ Run tests:
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+## Money trail
+
+The **Money trail** tab follows one fraud payment through the accounts it moved to, shows what is likely still there
+and what left the banks (ATM, crypto), lists accounts to ask to freeze, and downloads the trail as CSV.
+It reads `app/trail_sample.csv`, which is **made-up data**. Other data needs the same columns:
+`ref,time,from,from_bank,to,to_bank,amount,channel` (times as `2026-12-01T10:02:00`, whole rupees).
+Amounts are estimates: the stolen money is assumed to leave an account first.
