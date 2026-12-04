@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TrustPath — Bank &amp; PSP Fraud Operations SOC Dashboard</title>
+  <title>TrustPath — Company Fraud Protection Dashboard</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -12,112 +12,233 @@
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen">
-  <!-- Company SOC Login Gate -->
+  <!-- Single-Role Company Login Screen -->
   <section id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
     <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-5">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-600/25">
-          <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
+        <div class="w-11 h-11 rounded-xl bg-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-600/25">
+          <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
         </div>
         <div>
-          <h1 class="text-lg font-bold text-white">TrustPath SOC Portal</h1>
-          <p class="text-xs text-slate-400">Bank &amp; PSP Fraud Operations Sign-In</p>
+          <h1 class="text-xl font-bold text-white">TrustPath</h1>
+          <p class="text-xs text-slate-400">Company Fraud Protection Portal &middot; Admin Sign-In</p>
         </div>
+      </div>
+
+      <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-3.5 py-2.5 flex items-center justify-between text-xs">
+        <span class="text-slate-400">Position</span>
+        <span class="font-semibold text-emerald-300 flex items-center gap-1.5">
+          <i data-lucide="badge-check" class="w-4 h-4"></i>
+          Company Fraud Admin
+        </span>
       </div>
 
       <form id="loginForm" class="space-y-3.5">
         <div>
-          <label for="loginEmail" class="block text-xs font-medium text-slate-300 mb-1">Company Email / Employee ID</label>
-          <input id="loginEmail" type="email" value="analyst@trustpath-bank.in" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <label for="loginEmail" class="block text-xs font-medium text-slate-300 mb-1">Work Email</label>
+          <input id="loginEmail" type="email" value="admin@trustpath.in" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
         <div>
           <label for="loginPassword" class="block text-xs font-medium text-slate-300 mb-1">Password</label>
-          <input id="loginPassword" type="password" value="TrustPath#2026" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="loginRole" class="block text-xs font-medium text-slate-300 mb-1">SOC Role (RBAC)</label>
-            <select id="loginRole" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="SOC Fraud Analyst">SOC Fraud Analyst</option>
-              <option value="Bank Risk Lead">Bank Risk Lead</option>
-              <option value="Compliance / DPO">Compliance / DPO</option>
-            </select>
-          </div>
-          <div>
-            <label for="loginOtp" class="block text-xs font-medium text-slate-300 mb-1">2FA Hardware Token</label>
-            <input id="loginOtp" type="text" value="482910" maxlength="6" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
+          <input id="loginPassword" type="password" value="TrustPath#2026" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
         <div id="loginError" class="hidden text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-lg px-3 py-2"></div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-lg shadow-emerald-600/20 transition">
-          Sign In to SOC Command Center
+          Open Company Dashboard
         </button>
       </form>
 
       <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
-        <span>DPDP Act 2023 &amp; Audit-Logged Session</span>
+        <span>DPDP-Safe &middot; Audit Logged</span>
         <button id="demoLoginBtn" type="button" class="text-emerald-300 hover:text-emerald-200 font-semibold">1-Click Demo Login &rarr;</button>
       </div>
     </div>
   </section>
 
-  <!-- Authenticated Company Dashboard Wrapper -->
+  <!-- Main Company Dashboard -->
   <div id="dashboardApp" class="hidden">
-  <!-- Company SOC Header -->
-  <header class="border-b border-slate-800 bg-slate-900/95 backdrop-blur sticky top-0 z-30">
-    <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-600/25">
-          <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-base font-bold tracking-tight text-white">TrustPath</h1>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Company SOC Dashboard</span>
+    <!-- Top Header -->
+    <header class="border-b border-slate-800 bg-slate-900/95 backdrop-blur sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center">
+            <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
           </div>
-          <p class="text-xs text-slate-400">Spot risky UPI payments, see why they were flagged, and decide what to do</p>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base font-bold text-white">TrustPath</h1>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Company Fraud Admin</span>
+            </div>
+            <p class="text-xs text-slate-400">Live protection against scams, malware, rooted spoofing &amp; fake business accounts</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="activeAdminEmail" class="text-xs text-slate-400 hidden sm:inline">admin@trustpath.in</span>
+          <button id="logoutBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+            Sign Out
+          </button>
         </div>
       </div>
 
-      <!-- Simulator Triggers (represents incoming events from teammate's mobile app) -->
-      <div class="flex flex-wrap items-center gap-2">
-        <details class="relative">
-          <summary class="cursor-pointer px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 border border-slate-700">Add a sample alert</summary>
-          <div class="absolute right-0 mt-1 z-40 w-64 flex flex-col gap-1 bg-slate-900 border border-slate-700 rounded-xl p-2 shadow-2xl">
-        <button id="simGenuineCallBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 transition">
-          Normal call with family
-        </button>
-        <button id="simMalwareBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-300 transition">
-          Phone malware stealing OTPs
-        </button>
-        <button id="simRootBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-fuchsia-500/40 text-fuchsia-300 transition">
-          Tampered (rooted) phone
-        </button>
-        <button id="simDigitalArrestBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-rose-500/40 text-rose-300 transition">
-          Fake police / digital arrest
-        </button>
-        <button id="simDuressBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-600 hover:bg-rose-500 text-white transition">
-          Forced payment (secret PIN)
-        </button>
-        <button id="simOutbreakBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white transition">
-          Same scam hitting many people
-        </button>
-          </div>
-        </details>
-        <div class="flex items-center gap-2 pl-2 border-l border-slate-700">
-          <span id="activeAnalystBadge" class="text-[11px] text-slate-300 font-medium">SOC Fraud Analyst</span>
-          <button id="logoutBtn" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300">Sign Out</button>
+      <!-- Simple Navigation Bar -->
+      <div class="max-w-7xl mx-auto px-4 pb-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-view="live" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white">1. Live Alerts</button>
+          <button data-view="shields" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white">2. Active Security Shields</button>
+          <button data-view="network" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white">3. Scam Rings &amp; Outbreaks</button>
+          <button data-view="kyb" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white">4. Aadhaar &amp; Business KYB</button>
+          <button data-view="desk" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white">5. Review Desk (from app) <span id="deskBadge" class="hidden ml-1 px-1.5 rounded-full bg-rose-600 text-white"></span></button>
+          <button data-view="trail" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white">6. Money Trail</button>
+        </div>
+
+        <!-- Quick Test Scenarios -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] text-slate-400 mr-1">Simulate:</span>
+          <button id="simSafeCallBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 border border-emerald-500/30 text-emerald-300">+ Genuine Call</button>
+          <button id="simMalwareBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 border border-amber-500/30 text-amber-300">+ Keylogger/OTP</button>
+          <button id="simRootBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 border border-fuchsia-500/30 text-fuchsia-300">+ Root/Bootloader</button>
+          <button id="simHoneypotBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 border border-cyan-500/30 text-cyan-300">+ Honeypot Trap</button>
+          <button id="simDuressBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-rose-600 hover:bg-rose-500 text-white">+ Duress PIN</button>
         </div>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <nav class="max-w-[1440px] mx-auto px-4 pt-3 flex gap-2" aria-label="Dashboard sections">
-    <button id="tabPayments" type="button" aria-pressed="true" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 aria-pressed:bg-emerald-600 aria-pressed:text-white">Payments &amp; alerts</button>
-    <button id="tabDesk" type="button" aria-pressed="false" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 aria-pressed:bg-emerald-600 aria-pressed:text-white">Review desk (from the app) <span id="deskBadge" class="hidden ml-1 px-1.5 rounded-full bg-rose-600 text-white"></span></button>
-    <button id="tabTrail" type="button" aria-pressed="false" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 aria-pressed:bg-emerald-600 aria-pressed:text-white">Money trail</button>
-  </nav>
-  <section id="trailView" class="hidden max-w-[1440px] mx-auto px-4 py-4 space-y-4">
+    <main class="max-w-7xl mx-auto px-4 py-5 space-y-5">
+      <!-- Plain-English KPI Cards -->
+      <section class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+          <div class="text-xs text-slate-400">Payments Checked</div>
+          <div id="kpiTotal" class="text-2xl font-bold text-white mt-0.5">0</div>
+          <div class="text-[11px] text-emerald-400 mt-0.5">Avg speed: 54 ms</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+          <div class="text-xs text-slate-400">Money Saved (Held)</div>
+          <div id="kpiSaved" class="text-2xl font-bold text-rose-400 mt-0.5">₹0</div>
+          <div id="kpiHeldCount" class="text-[11px] text-slate-400 mt-0.5">0 active holds</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+          <div class="text-xs text-slate-400">Device &amp; Malware Catches</div>
+          <div id="kpiThreats" class="text-2xl font-bold text-amber-400 mt-0.5">0</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Keylogger, OTP, Root, Bait</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+          <div class="text-xs text-slate-400">Genuine Users Protected</div>
+          <div class="text-2xl font-bold text-emerald-400 mt-0.5">99.68%</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">False holds kept &le; 0.5%</div>
+        </div>
+      </section>
+
+      <!-- VIEW 1: LIVE ALERTS & SIMPLE EXPLANATION -->
+      <section id="view-live" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left: Alert List -->
+        <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-white">Live Payment Alerts</h2>
+              <p class="text-xs text-slate-400">Click any payment to see in plain English why TrustPath allowed or paused it</p>
+            </div>
+            <div class="flex flex-wrap gap-1">
+              <button data-filter="all" class="flt-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600 text-white">All</button>
+              <button data-filter="held" class="flt-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300">Paused / Held</button>
+              <button data-filter="device" class="flt-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300">Malware / Root</button>
+              <button data-filter="honeypot" class="flt-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300">Honeypot</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto max-h-[500px] overflow-y-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-950 text-slate-400 sticky top-0">
+                <tr>
+                  <th class="px-3.5 py-2.5">Payment &amp; Payee</th>
+                  <th class="px-3.5 py-2.5 text-right">Amount</th>
+                  <th class="px-3.5 py-2.5 text-right">Risk</th>
+                  <th class="px-3.5 py-2.5">What Was Detected</th>
+                  <th class="px-3.5 py-2.5">Status</th>
+                </tr>
+              </thead>
+              <tbody id="alertTableBody" class="divide-y divide-slate-800/80"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right: Plain-English Incident Card -->
+        <div id="detailCard" class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+          <!-- Filled by JS -->
+        </div>
+      </section>
+
+      <!-- VIEW 2: ALL ACTIVE SECURITY SHIELDS (SIMPLE TOGGLES & EXPLANATIONS) -->
+      <section id="view-shields" class="hidden space-y-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-white">Company Security Shields (Simple Overview)</h2>
+            <p class="text-xs text-slate-400">Toggle shields on/off to see how TrustPath protects users without breaking genuine payments.</p>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 font-semibold">8 Protection Modules Ready</span>
+        </div>
+        <div id="shieldsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+      </section>
+
+      <!-- VIEW 3: SCAM RINGS & OUTBREAK RADAR -->
+      <section id="view-network" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-6 bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-white">Mule Account Ring Detector (Neo4j)</h2>
+              <p class="text-xs text-slate-400">Spots accounts that receive money from many victims and cash it out within 60 minutes</p>
+            </div>
+            <span id="ringBadge" class="text-[11px] px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 font-semibold">Ring Active</span>
+          </div>
+          <svg id="ringSvg" viewBox="0 0 360 190" class="w-full h-52 bg-slate-950 rounded-xl border border-slate-800"></svg>
+          <p id="ringSummary" class="text-xs text-slate-300"></p>
+        </div>
+
+        <div class="lg:col-span-6 bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-white">60-Minute Scam Wave Radar</h2>
+              <p class="text-xs text-slate-400">When 5+ people across 2+ banks are hit by the same scam script, everyone else gets warned automatically</p>
+            </div>
+            <button id="triggerWaveBtn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">+ Simulate Wave</button>
+          </div>
+          <div id="waveList" class="space-y-2.5 text-xs text-slate-300"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: AADHAAR & MANDATORY BUSINESS KYB -->
+      <section id="view-kyb" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-white">Aadhaar &amp; Business Owner KYB Verification</h2>
+            <p class="text-xs text-slate-400">Mandatory Aadhaar eKYC + PAN + GSTIN for business owners (via DigiLocker — zero raw Aadhaar stored). Optional trust boost for regular users.</p>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 font-semibold">DPDP Compliant</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-950 text-slate-400">
+              <tr>
+                <th class="px-3.5 py-2.5">Account / Business VPA</th>
+                <th class="px-3.5 py-2.5">Account Type</th>
+                <th class="px-3.5 py-2.5">Aadhaar (DigiLocker)</th>
+                <th class="px-3.5 py-2.5">Business PAN / GSTIN</th>
+                <th class="px-3.5 py-2.5">Trust Status</th>
+                <th class="px-3.5 py-2.5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="kybTableBody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-desk" class="hidden">
+    <p class="text-xs text-slate-300 mb-2">Face checks, ID photos, payment approvals, news reports, reported payees and users, straight from the UPI app. The app must be running; sign in with the reviewer password.
+      <a id="deskLink" class="underline text-emerald-300" target="_blank" rel="noopener">Open in its own tab</a></p>
+    <iframe id="deskFrame" title="TrustPath review desk" class="w-full rounded-xl bg-slate-950 border border-slate-800" style="height: 75vh; min-height: 520px"></iframe>
+      </section>
+
+      <section id="view-trail" class="hidden space-y-4">
     <p class="text-xs text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2"><strong>Made-up example data.</strong> These accounts and payments are not real and are not linked to the UPI app.</p>
     <form id="trailForm" class="flex flex-wrap items-end gap-2">
       <div>
@@ -128,484 +249,374 @@
       <span class="text-[11px] text-slate-400 pb-2">Other example: 633801000009</span>
     </form>
     <div id="trailResult" aria-live="polite" class="space-y-4"></div>
-  </section>
-  <section id="deskView" class="hidden max-w-[1440px] mx-auto px-4 py-4">
-    <p class="text-xs text-slate-300 mb-2">Face checks, ID photos, payment approvals, news reports, reported payees and users, straight from the UPI app. The app must be running; sign in with the reviewer password.
-      <a id="deskLink" class="underline text-emerald-300" target="_blank" rel="noopener">Open in its own tab</a></p>
-    <iframe id="deskFrame" title="TrustPath review desk" class="w-full rounded-xl bg-slate-950 border border-slate-800" style="height: calc(100vh - 190px); min-height: 520px"></iframe>
-  </section>
-
-  <main id="paymentsView" class="max-w-[1440px] mx-auto px-4 py-5 space-y-5">
-    <details class="bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-xs text-slate-300">
-      <summary class="cursor-pointer font-semibold text-white">How to read this dashboard</summary>
-      <ol class="list-decimal pl-5 mt-2 space-y-1">
-        <li>Each row is one payment. Payments from the UPI app are tagged <strong>APP</strong>; the others are made-up examples tagged <strong>SAMPLE</strong>.</li>
-        <li><strong>Risk score</strong> runs from 0 (safe) to 100 (very risky).</li>
-        <li><strong>Waiting for review</strong> means the money has not moved and someone should look at it.</li>
-        <li>Click a row to see why it was flagged, then release it, keep it blocked or mark it as fraud.</li>
-        <li>Your decisions are recorded on this screen only. They do not move money, and reloading the page clears them.</li>
-      </ol>
-    </details>
-
-    <!-- Summary cards -->
-    <section class="grid grid-cols-2 md:grid-cols-4 gap-3">
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
-        <div class="text-xs text-slate-300">Payments checked</div>
-        <div id="kpiScreened" class="text-2xl font-bold text-white mt-0.5">0</div>
-        <div id="kpiScreenedNote" class="text-[11px] text-slate-400 mt-0.5"></div>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
-        <div class="text-xs text-slate-300">Waiting for review</div>
-        <div id="kpiHolds" class="text-2xl font-bold text-rose-400 mt-0.5">0</div>
-        <div id="kpiHoldsNote" class="text-[11px] text-slate-400 mt-0.5">Money not moved</div>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
-        <div class="text-xs text-slate-300">Amount waiting</div>
-        <div id="kpiAmount" class="text-2xl font-bold text-amber-300 mt-0.5">0</div>
-        <div id="kpiAmountNote" class="text-[11px] text-slate-400 mt-0.5">Total of those payments</div>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
-        <div class="text-xs text-slate-300">Marked as fraud</div>
-        <div id="kpiFraud" class="text-2xl font-bold text-indigo-300 mt-0.5">0</div>
-        <div id="kpiFraudNote" class="text-[11px] text-slate-400 mt-0.5">By you, this session</div>
-      </div>
-    </section>
-
-    <!-- Trap and tamper cases from the UPI app; hidden until there is one -->
-    <section id="trapPanel" class="hidden bg-rose-950/40 border border-rose-700 rounded-2xl overflow-hidden">
-      <div class="px-4 py-3 border-b border-rose-800">
-        <h2 class="text-sm font-bold text-white">Attack alerts (<span id="trapCount">0</span>)</h2>
-        <p class="text-[11px] text-rose-200">Traps, tamper checks, blocked phones and face mismatches in the app. Download a case to hand to 1930 or the police.</p>
-      </div>
-      <div id="trapList" class="max-h-[260px] overflow-y-auto divide-y divide-rose-900"></div>
-    </section>
-
-    <!-- Main 2-Column Workspace: Live Queue + Deep Incident Inspector -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <!-- Left: Live Bank / PSP Alert Queue -->
-      <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
-        <div class="px-4 py-3 border-b border-slate-800 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-sm font-bold text-white">Payments</h2>
-              <p class="text-[11px] text-slate-400">Newest first. Click a row to see why it was flagged.</p>
-            </div>
-            <input id="searchBox" type="search" placeholder="Search payee, reference or customer" aria-label="Search payments" class="w-64 max-w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
-          </div>
-          <div id="filterBar" class="flex flex-wrap items-center gap-1.5">
-            <button type="button" data-filter="all" class="filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600 text-white">All</button>
-            <button type="button" data-filter="review" class="filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:text-white">Waiting for review</button>
-            <button type="button" data-filter="live" class="filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:text-white">From UPI app</button>
-            <button type="button" data-filter="critical" class="filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:text-white">Critical</button>
-            <button type="button" data-filter="malware" class="filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:text-white">Unsafe phone</button>
-            <button type="button" data-filter="duress" class="filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:text-white">Forced payment</button>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto max-h-[470px] overflow-y-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-slate-950 text-slate-400 sticky top-0 z-10">
-              <tr>
-                <th class="px-3.5 py-2.5">Payment</th>
-                <th class="px-3.5 py-2.5">Paid to</th>
-                <th class="px-3.5 py-2.5 text-right">Amount</th>
-                <th class="px-3.5 py-2.5 text-right">Risk score</th>
-                <th class="px-3.5 py-2.5">Warning signs</th>
-                <th class="px-3.5 py-2.5">Status</th>
-              </tr>
-            </thead>
-            <tbody id="queueBody" class="divide-y divide-slate-800/80"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Right: Deep Incident & Evidence Inspector -->
-      <div id="inspectorCard" class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
-        <!-- Populated dynamically by JS -->
-      </div>
-    </section>
-
-    <!-- Bottom Analytics Row: Mule Graph + Outbreak Radar + Teammate App Integration -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <!-- Neo4j Mule-Ring Visualizer -->
-      <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Where the money may go</h3>
-          <span id="graphBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">Clean</span>
-        </div>
-        <svg id="muleSvg" viewBox="0 0 320 175" class="w-full h-44 bg-slate-950 rounded-xl border border-slate-800"></svg>
-        <p id="graphMeta" class="text-[11px] text-slate-400"></p>
-      </div>
-
-      <!-- 60-Min DBSCAN Outbreak Radar -->
-      <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Same scam, many people</h3>
-          <span id="outbreakBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0 Active</span>
-        </div>
-        <div id="outbreakList" class="space-y-2 text-xs text-slate-400">
-          No scam wave right now (sample panel). A wave means 5 or more people at 2 or more banks within 60 minutes.
-        </div>
-      </div>
-
-      <!-- Analyst activity -->
-      <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Your decisions</h3>
-        <ul id="activityList" class="space-y-1.5 text-[11px] text-slate-300 max-h-44 overflow-y-auto"><li class="text-slate-400">Nothing yet.</li></ul>
-      </div>
-    </section>
-  </main>
-
+      </section>
+    </main>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toastBox" class="hidden fixed bottom-5 right-5 z-50 bg-slate-800 border border-emerald-500/40 text-slate-100 px-4 py-2.5 rounded-xl shadow-xl text-xs font-medium"></div>
+  <!-- 1930 Report Modal -->
+  <div id="reportModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-white">1-Tap 1930 Cybercrime Report (Ready to Submit)</h3>
+        <button id="closeModalBtn" type="button" class="text-xs text-slate-400 hover:text-white px-2 py-1">Close</button>
+      </div>
+      <p class="text-xs text-slate-300">All personal IDs are HMAC-SHA256 hashed. Lawful IP, hardware key fingerprint, and scam evidence are included.</p>
+      <pre id="reportPre" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-[11px] text-emerald-300 overflow-x-auto max-h-64"></pre>
+      <div class="flex justify-end">
+        <button id="copyJsonBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">Copy JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-800 border border-emerald-500/40 text-white px-4 py-2.5 rounded-xl shadow-xl text-xs font-medium"></div>
 
   <script>
-    const INITIAL_EVENTS = [
+    const SHIELDS = [
+      { id: 's1', name: 'Keylogger Shield', desc: 'Spots malicious apps using Android Accessibility or screen overlays to steal PINs/passwords.', status: true, tag: 'Device' },
+      { id: 's2', name: 'OTP-Forwarder Guard', desc: 'Detects hidden SMS/call-forwarding malware trying to hijack bank verification OTPs.', status: true, tag: 'Device' },
+      { id: 's3', name: 'Root & Bootloader Check', desc: 'Uses StrongBox Hardware Attestation + NDK checks to catch Magisk, KernelSU, Shizuku & spoofed Play Integrity.', status: true, tag: 'Integrity' },
+      { id: 's4', name: 'Honeypot & Token-Delay Trap', desc: 'Decoy APK bait + 30s token TTL auto-locks hacked apps and captures attacker IP & hardware key hash.', status: true, tag: 'Anti-Tamper' },
+      { id: 's5', name: 'App-Lock Duress PIN', desc: 'Secret panic PIN freezes money silently while showing a normal "Processing..." screen to a watching scammer.', status: true, tag: 'Coercion' },
+      { id: 's6', name: 'Genuine Call Protection', desc: 'Requires 2+ risk signals to pause a payment so normal family calls never get blocked.', status: true, tag: 'Low Friction' },
+      { id: 's7', name: 'Mandatory Business KYB', desc: 'Requires Aadhaar eKYC (DigiLocker) + PAN/GSTIN for business accounts to block fake merchants.', status: true, tag: 'Identity' },
+      { id: 's8', name: 'Mule Ring & Outbreak AI', desc: 'Neo4j catches fast cash-out rings and 60-min clustering warns everyone during a live scam wave.', status: true, tag: 'Network' }
+    ];
+
+    const KYB_ACCOUNTS = [
+      { id: 'k1', vpa: 'cbi.escrow.verify@ybl', type: 'Business (Claimed)', aadhaar: false, gst: false, status: 'Blocked — Fake Authority' },
+      { id: 'k2', vpa: 'fastloan.cashout@axl', type: 'Business (Unverified)', aadhaar: false, gst: false, status: 'Pending Mandatory KYB' },
+      { id: 'k3', vpa: 'local.kirana@okhdfcbank', type: 'Business Owner', aadhaar: true, gst: true, status: 'Verified Business' },
+      { id: 'k4', vpa: 'sister.ananya@okicici', type: 'Personal User', aadhaar: true, gst: null, status: 'Verified User (DigiLocker)' }
+    ];
+
+    const INITIAL_ALERTS = [
       {
-        txnRef: 'TXN20261202184012',
-        userHash: 'u_91c4e20a (HMAC)',
-        payee: 'cbi.escrow.verify@ybl',
-        payeeType: 'personal',
-        amount: 50000,
-        score: 92,
-        tier: 'critical',
-        action: 'recommend_shadow_hold',
-        holdState: 'held',
-        holdWindowMins: 180,
-        latencyMs: 58,
-        familiesFired: ['behaviour', 'context', 'payee_graph', 'intent'],
-        familyScores: { behaviour: 1.45, context: 2.10, payee_graph: 1.88, intent: 1.41 },
-        reasons: [
-          { code: 'CTX_CALL_SCREENSHARE', logodds: 1.84 },
-          { code: 'INT_AUTHORITY_TO_PERSONAL', logodds: 1.41 },
-          { code: 'GRP_PASSTHROUGH', logodds: 1.12 }
-        ],
-        threats: {
-          onCallUnsaved: true,
-          screenShare: true,
-          remoteAccess: false,
-          keyloggerSuspected: false,
-          otpForwarder: false,
-          duressPin: false,
-          liquidationMins: 9
-        },
-        graph: { ageDays: 3, fanIn: 41, passthrough: 0.92, communityId: 105, friLevel: 3, isRing: true },
-        purpose: 'police_govt',
-        kycTier: 'unverified_personal',
-        integrity: { bootloaderUnlocked: false, rootMagisk: false, shizukuActive: false, playIntegrity: 'STRONG' }
+        id: 'TXN-84012', payee: 'cbi.escrow.verify@ybl', amount: 50000, score: 92, status: 'Held (Paused)',
+        badge: 'Digital Arrest Scam', category: 'held',
+        plainWhy: 'Customer broke an FD 9 mins ago, is on an unsaved call with screen-sharing ON, selected "Police/Govt" for a personal account, and the receiver is a 3-day-old mule account.',
+        checks: { behaviour: 'High Risk', device: 'Screen Share + Call', network: 'Mule Ring (41 senders)', intent: 'Fake Police/Govt' },
+        flags: ['Screen Share', 'Unsaved Call', 'Mule Ring'],
+        isRing: true, fanIn: 41, passthrough: '92%'
       },
       {
-        txnRef: 'TXN20261202184230',
-        userHash: 'u_48b0d11f (HMAC)',
-        payee: 'fastloan.cashout@axl',
-        payeeType: 'personal',
-        amount: 24500,
-        score: 88,
-        tier: 'critical',
-        action: 'recommend_shadow_hold',
-        holdState: 'held',
-        holdWindowMins: 180,
-        latencyMs: 61,
-        familiesFired: ['behaviour', 'context', 'payee_graph'],
-        familyScores: { behaviour: 0.95, context: 2.45, payee_graph: 1.52, intent: 0.15 },
-        reasons: [
-          { code: 'CTX_KEYLOGGER_ACCESSIBILITY', logodds: 1.55 },
-          { code: 'CTX_OTP_FORWARDER_APP', logodds: 1.38 },
-          { code: 'GRP_SHARED_DEVICE', logodds: 0.92 }
-        ],
-        threats: {
-          onCallUnsaved: false,
-          screenShare: false,
-          remoteAccess: true,
-          keyloggerSuspected: true,
-          otpForwarder: true,
-          duressPin: false,
-          liquidationMins: null
-        },
-        graph: { ageDays: 11, fanIn: 19, passthrough: 0.78, communityId: 112, friLevel: 2, isRing: true },
-        purpose: 'bills',
-        kycTier: 'unverified_merchant',
-        integrity: { bootloaderUnlocked: true, rootMagisk: true, shizukuActive: true, playIntegrity: 'SPOOFED_BASIC' }
+        id: 'TXN-84230', payee: 'fastloan.cashout@axl', amount: 24500, score: 90, status: 'Held (Paused)',
+        badge: 'Keylogger + OTP Forwarder', category: 'device',
+        plainWhy: 'Suspicious APK detected using Android Accessibility (keylogger) and SMS OTP-forwarding at the same time, sending to an unverified business account.',
+        checks: { behaviour: 'Unusual Amount', device: 'Keylogger + OTP Fwd', network: 'Shared Device Mule', intent: 'No Biz KYB' },
+        flags: ['Keylogger', 'OTP Forwarder', 'No Biz KYB'],
+        isRing: true, fanIn: 19, passthrough: '78%'
       },
       {
-        txnRef: 'TXN20261202184405',
-        userHash: 'u_3f9a51c2 (HMAC)',
-        payee: 'sister.ananya@okicici',
-        payeeType: 'personal',
-        amount: 50000,
-        score: 42,
-        tier: 'moderate',
-        action: 'warn',
-        holdState: 'released',
-        holdWindowMins: 0,
-        latencyMs: 39,
-        familiesFired: ['context'],
-        familyScores: { behaviour: 0.18, context: 0.85, payee_graph: 0.0, intent: 0.0 },
-        reasons: [
-          { code: 'CTX_ON_CALL_UNSAVED', logodds: 0.85 }
-        ],
-        threats: {
-          onCallUnsaved: true,
-          screenShare: false,
-          remoteAccess: false,
-          keyloggerSuspected: false,
-          otpForwarder: false,
-          duressPin: false,
-          liquidationMins: null
-        },
-        graph: { ageDays: 2190, fanIn: 2, passthrough: 0.02, communityId: 12, friLevel: 0, isRing: false },
-        purpose: 'family',
-        kycTier: 'user_aadhaar_digilocker',
-        integrity: { bootloaderUnlocked: false, rootMagisk: false, shizukuActive: false, playIntegrity: 'STRONG' }
+        id: 'TXN-84405', payee: 'sister.ananya@okicici', amount: 50000, score: 42, status: 'Allowed (Safe)',
+        badge: 'Genuine Call Protected', category: 'safe',
+        plainWhy: 'Customer is on an unsaved phone call, but the receiver is a trusted 6-year-old Aadhaar-verified family account. Only 1 signal fired, so TrustPath kept it below 59 and allowed it.',
+        checks: { behaviour: 'Normal', device: 'On Call Only (1 signal)', network: 'Trusted 6-yr Account', intent: 'Family' },
+        flags: ['Genuine Call Protected'],
+        isRing: false, fanIn: 2, passthrough: '2%'
       },
       {
-        txnRef: 'TXN20261202184619',
-        userHash: 'u_77c2a901 (HMAC)',
-        payee: 'local.kirana@okhdfcbank',
-        payeeType: 'merchant',
-        amount: 1200,
-        score: 100,
-        tier: 'critical',
-        action: 'duress_hold',
-        holdState: 'held',
-        holdWindowMins: 240,
-        latencyMs: 56,
-        familiesFired: ['duress'],
-        familyScores: { behaviour: 0.0, context: 0.85, payee_graph: 0.0, intent: 0.0 },
-        reasons: [
-          { code: 'DURESS_APP_LOCK_PIN', logodds: 4.50 }
-        ],
-        threats: {
-          onCallUnsaved: true,
-          screenShare: true,
-          remoteAccess: false,
-          keyloggerSuspected: false,
-          otpForwarder: false,
-          duressPin: true,
-          liquidationMins: null
-        },
-        graph: { ageDays: 1400, fanIn: 12, passthrough: 0.04, communityId: 8, friLevel: 0, isRing: false },
-        purpose: 'shopping',
-        kycTier: 'business_kyb_verified',
-        integrity: { bootloaderUnlocked: false, rootMagisk: false, shizukuActive: false, playIntegrity: 'STRONG' }
+        id: 'TXN-84991', payee: 'token.hijack.mule@ybl', amount: 49900, score: 100, status: 'App Auto-Locked',
+        badge: 'Honeypot & Token Delay', category: 'honeypot',
+        plainWhy: 'Attacker decompiled the APK, attached Frida, delayed the verification token by 142s (limit 30s), and hit our decoy bait route. App auto-locked and logged attacker IP (103.21.58.194) & hardware key hash.',
+        checks: { behaviour: 'Token Delayed 142s', device: 'APK Tampered + Frida', network: 'Mule Ring (31 senders)', intent: 'Bait Route Hit' },
+        flags: ['Honeypot Trap', 'Token Delay', 'Root/Magisk'],
+        isRing: true, fanIn: 31, passthrough: '91%',
+        forensics: { ip: '103.21.58.194 (AS55836)', hwKey: 'tee_8f2c...91b4', bait: '/v1/internal/debug_token_bypass' }
       }
     ];
 
     const state = {
-      events: [...INITIAL_EVENTS],
+      alerts: [...INITIAL_ALERTS],
       selectedIdx: 0,
       filter: 'all',
-      search: '',
-      activity: [],
-      outbreaks: []
+      waves: [
+        { id: 'WAVE-01', title: 'Fake CBI / Customs Digital Arrest Script', users: 8, banks: 3, time: '14 mins ago' }
+      ]
     };
 
     const el = (id) => document.getElementById(id);
 
-    function showToast(msg) {
-      const box = el('toastBox');
-      box.textContent = msg;
-      box.classList.remove('hidden');
-      setTimeout(() => box.classList.add('hidden'), 2400);
+    function toast(msg) {
+      const t = el('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2400);
     }
 
-    // Plain words for everything the data calls by a code.
-    const REASONS = {
-      CTX_CALL_SCREENSHARE: 'On a call while sharing the screen',
-      CTX_ON_CALL_UNSAVED: 'On a call with a number not in contacts',
-      CTX_KEYLOGGER_ACCESSIBILITY: 'An app on the phone may be reading what is typed',
-      CTX_OTP_FORWARDER_APP: 'An app may be forwarding OTP messages to someone else',
-      CTX_BOOTLOADER_UNLOCKED: 'The phone\'s startup protection is turned off',
-      CTX_MAGISK_ZYGISK_SPOOF: 'The phone is rooted and trying to hide it',
-      INT_AUTHORITY_TO_PERSONAL: '"Police" or "customs" payment going to a personal account',
-      GRP_PASSTHROUGH: 'The receiver moves money out again very quickly',
-      GRP_SHARED_DEVICE: 'The receiver\'s phone is shared with other accounts',
-      DURESS_APP_LOCK_PIN: 'The secret "I am being forced" PIN was used'
-    };
-    const FAMILIES = { behaviour: 'How the customer is acting', context: 'What is happening on the phone', payee_graph: 'Who is being paid', intent: 'Why they say they are paying' };
-    const TIER_NAMES = { low: 'Low', moderate: 'Medium', high: 'High', critical: 'Critical' };
-    const TIER_CLS = {
-      low: 'bg-emerald-500/15 text-emerald-300', moderate: 'bg-amber-500/15 text-amber-300',
-      high: 'bg-orange-500/20 text-orange-300', critical: 'bg-rose-500/20 text-rose-300'
-    };
-    const STATUS = { held: 'Waiting for review', released: 'Money sent', 'awaiting confirm': 'Customer warned, not sent', blocked: 'Blocked', fraud: 'Marked as fraud' };
-    const ACTIONS = { Allow: 'The app allowed it', Warn: 'The app warned the customer', Pause: 'The app asked the customer to pause', Protect: 'The app stopped it', Call: 'The app asked for a phone check', Family: 'The app asked the trusted person', Limit: 'Over the new-account limit' };
-    const money = (n) => `₹${n.toLocaleString('en-IN')}`;
-    const unesc = (s) => String(s).replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n));
-
-    function showToast(msg) {
-      const box = el('toastBox');
-      box.textContent = msg;
-      box.classList.remove('hidden');
-      setTimeout(() => box.classList.add('hidden'), 2400);
-    }
-
-    const unsafePhone = (ev) => ev.threats.keyloggerSuspected || ev.threats.otpForwarder || ev.threats.smsReader ||
-      (ev.integrity && (ev.integrity.bootloaderUnlocked || ev.integrity.rootMagisk || ev.integrity.shizukuActive));
-
-    function filteredEvents() {
-      const q = state.search.toLowerCase();
-      const test = {
-        all: () => true, review: e => e.holdState === 'held', live: e => e.live,
-        critical: e => e.tier === 'critical', malware: unsafePhone, duress: e => e.threats.duressPin
-      }[state.filter];
-      return state.events.map((ev, i) => ({ ev, origIdx: i })).filter(({ ev }) =>
-        test(ev) && unesc(`${ev.txnRef} ${ev.payee} ${ev.userHash}`).toLowerCase().includes(q));
-    }
+    const isHeld = (a) => !a.attack && !['Allowed (Safe)', 'Money sent', 'Warned, not sent'].includes(a.status);
+    const statusCls = (s) => ['Allowed (Safe)', 'Money sent'].includes(s) ? 'bg-emerald-500/15 text-emerald-300'
+      : s === 'Warned, not sent' ? 'bg-amber-500/15 text-amber-300' : 'bg-rose-500/20 text-rose-300';
 
     function renderKPIs() {
-      const held = state.events.filter(e => e.holdState === 'held');
-      const live = state.events.filter(e => e.live).length;
-      el('kpiScreened').textContent = state.events.length;
-      el('kpiScreenedNote').textContent = `${live} from the app, ${state.events.length - live} samples`;
-      el('kpiHolds').textContent = held.length;
-      el('kpiAmount').textContent = money(held.reduce((sum, e) => sum + e.amount, 0));
-      el('kpiFraud').textContent = state.events.filter(e => e.holdState === 'fraud').length;
+      el('kpiTotal').textContent = state.alerts.filter(a => !a.attack).length;
+      const held = state.alerts.filter(isHeld);
+      const saved = held.reduce((sum, a) => sum + a.amount, 0);
+      el('kpiSaved').textContent = `₹${saved.toLocaleString()}`;
+      el('kpiHeldCount').textContent = `${held.length} active holds`;
+      const devCount = state.alerts.filter(a => a.flags.some(f => ['Keylogger', 'OTP Forwarder', 'Root/Magisk', 'Honeypot Trap', 'Bootloader', 'App Tamper', 'SMS Reader'].includes(f))).length;
+      el('kpiThreats').textContent = devCount;
     }
 
-    function threatPills(t, ev) {
-      const pill = (text, cls) => `<span class="px-1.5 py-0.5 rounded text-[10px] ${cls}">${text}</span>`;
-      const pills = [];
-      if (t.duressPin) pills.push(pill('Forced payment', 'bg-rose-500/20 text-rose-300'));
-      if (t.onCallUnsaved) pills.push(pill('On a call', 'bg-sky-500/15 text-sky-300'));
-      if (t.screenShare) pills.push(pill('Screen shared', 'bg-indigo-500/20 text-indigo-300'));
-      if (t.keyloggerSuspected) pills.push(pill('Typing spied on', 'bg-amber-500/20 text-amber-300'));
-      if (t.smsReader) pills.push(pill('App reading SMS', 'bg-orange-500/20 text-orange-300'));
-      if (t.otpForwarder) pills.push(pill('OTP stolen', 'bg-orange-500/20 text-orange-300'));
-      if (ev.integrity && (ev.integrity.bootloaderUnlocked || ev.integrity.rootMagisk)) pills.push(pill('Tampered phone', 'bg-fuchsia-500/20 text-fuchsia-300'));
-      if (ev.kycTier === 'unverified_merchant') pills.push(pill('Unverified shop', 'bg-rose-500/15 text-rose-300'));
-      return pills.length ? pills.join(' ') : '<span class="text-[10px] text-slate-400">None seen</span>';
-    }
+    function renderAlerts() {
+      const filtered = state.alerts.map((a, idx) => ({ a, idx })).filter(({ a }) => {
+        if (state.filter === 'held') return isHeld(a);
+        if (state.filter === 'device') return a.flags.some(f => ['Keylogger', 'OTP Forwarder', 'Root/Magisk', 'Bootloader', 'App Tamper', 'SMS Reader'].includes(f));
+        if (state.filter === 'honeypot') return a.category === 'honeypot' || a.flags.includes('Honeypot Trap');
+        return true;
+      });
 
-    const tierBadge = (t) => `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${TIER_CLS[t]}">${TIER_NAMES[t]} risk</span>`;
+      el('alertTableBody').innerHTML = filtered.map(({ a, idx }) => {
+        const riskCls = a.score >= 80 ? 'text-rose-400' : (a.score >= 30 ? 'text-amber-300' : 'text-emerald-400');
+        const stCls = statusCls(a.status);
+        return `
+          <tr data-idx="${idx}" class="alert-row cursor-pointer hover:bg-slate-800/60 ${idx === state.selectedIdx ? 'bg-slate-800/90' : ''}">
+            <td class="px-3.5 py-2.5">
+              <div class="font-semibold text-white">${a.payee}</div>
+              <div class="text-[10px] text-slate-400 font-mono"><span class="font-sans font-bold px-1 rounded ${a.live ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-300'}">${a.live ? 'APP' : 'SAMPLE'}</span> ${a.id}</div>
+            </td>
+            <td class="px-3.5 py-2.5 text-right font-semibold text-white">${a.attack ? '&ndash;' : money(a.amount)}</td>
+            <td class="px-3.5 py-2.5 text-right font-bold ${riskCls}">${a.score}/100</td>
+            <td class="px-3.5 py-2.5">
+              <div class="flex flex-wrap gap-1">
+                ${a.flags.map(f => `<span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] text-slate-200">${f}</span>`).join('')}
+              </div>
+            </td>
+            <td class="px-3.5 py-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${stCls}">${a.status}</span></td>
+          </tr>
+        `;
+      }).join('');
 
-    function renderQueue() {
-      const rows = filteredEvents();
-      el('queueBody').innerHTML = rows.map(({ ev, origIdx }) => `
-        <tr data-idx="${origIdx}" tabindex="0" class="q-row cursor-pointer hover:bg-slate-800/60 ${origIdx === state.selectedIdx ? 'bg-slate-800' : ''}">
-          <td class="px-3.5 py-2.5">
-            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded ${ev.live ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-300'}">${ev.live ? 'APP' : 'SAMPLE'}</span>
-            <div class="font-mono text-[11px] text-white mt-1">${ev.txnRef}</div>
-            <div class="text-[10px] text-slate-400">${ev.time ? ev.time + ' · ' : ''}${ev.userHash.replace(' (HMAC)', '')}</div>
-          </td>
-          <td class="px-3.5 py-2.5 text-slate-200 max-w-[140px] truncate" title="${ev.payee}">${ev.payee}</td>
-          <td class="px-3.5 py-2.5 text-right font-semibold text-white">${money(ev.amount)}</td>
-          <td class="px-3.5 py-2.5 text-right"><div class="font-bold text-white">${ev.score}</div>${tierBadge(ev.tier)}</td>
-          <td class="px-3.5 py-2.5"><div class="flex flex-wrap gap-1">${threatPills(ev.threats, ev)}</div></td>
-          <td class="px-3.5 py-2.5 text-[11px] text-slate-200">${STATUS[ev.holdState]}</td>
-        </tr>
-      `).join('') || '<tr><td colspan="6" class="px-3.5 py-6 text-center text-slate-400">No payments match.</td></tr>';
-
-      document.querySelectorAll('.q-row').forEach(row => {
-        const open = () => { state.selectedIdx = Number(row.dataset.idx); renderAll(); };
-        row.addEventListener('click', open);
-        row.addEventListener('keydown', (e) => { if (e.key === 'Enter') open(); });
+      document.querySelectorAll('.alert-row').forEach(r => {
+        r.addEventListener('click', () => {
+          state.selectedIdx = Number(r.dataset.idx);
+          renderAll();
+        });
       });
     }
 
-    function decide(ev, status, label) {
-      ev.holdState = status;
-      state.activity.unshift(`${new Date().toLocaleTimeString()} · ${label} · ${ev.txnRef} · ${money(ev.amount)}`);
-      el('activityList').innerHTML = state.activity.map(a => `<li>${a}</li>`).join('');
-      showToast(`${label}: ${ev.txnRef} (this dashboard only)`);
-      renderAll();
-    }
-
-    function downloadReport(ev) {
-      const report = {
-        reference: unesc(ev.txnRef), source: ev.live ? 'TrustPath UPI app' : 'sample data',
-        customer: unesc(ev.userHash), paid_to: unesc(ev.payee), amount_inr: ev.amount,
-        risk_score: ev.score, status: STATUS[ev.holdState],
-        reasons: ev.live ? ev.why.map(unesc) : ev.reasons.map(r => REASONS[r.code] || r.code)
-      };
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
-      link.download = `trustpath-${report.reference}.json`;
-      link.click();
-      URL.revokeObjectURL(link.href);
-    }
-
-    function renderInspector() {
-      const ev = state.events[state.selectedIdx] || state.events[0];
-      if (!ev) return;
-      const why = ev.live ? ev.why : ev.reasons.map(r => REASONS[r.code] || r.code);
-      const done = ['released', 'fraud'].includes(ev.holdState);
-      const button = (id, text, cls, disabled) => `<button id="${id}" type="button" ${disabled ? 'disabled' : ''} class="py-2 px-2 rounded-lg text-[11px] font-semibold ${cls} disabled:opacity-40 disabled:cursor-not-allowed">${text}</button>`;
-      const families = ev.live ? '' : `
-        <details class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <summary class="cursor-pointer text-[11px] font-semibold text-slate-200">How much each area added to the risk</summary>
-          <p class="text-[11px] text-slate-400 mt-2">${ev.threats.duressPin ? 'The forced-payment PIN sets the score to 100 by itself.' : ev.familiesFired.length < 2 ? 'Only one area looks wrong, so the score cannot go above 59.' : 'Two or more areas look wrong, so the payment can be held.'}</p>
-          ${Object.entries(FAMILIES).map(([key, name]) => `
-            <div class="mt-2">
-              <div class="flex justify-between text-[11px]"><span class="text-slate-300">${name}</span><span class="font-mono text-slate-400">${ev.familyScores[key].toFixed(2)}</span></div>
-              <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="bg-amber-500 h-full" style="width:${Math.min(100, ev.familyScores[key] * 40)}%"></div></div>
-            </div>`).join('')}
-        </details>`;
-
-      el('inspectorCard').innerHTML = `
-        <div class="border-b border-slate-800 pb-3 space-y-1">
-          <div class="text-[11px] font-mono text-slate-400">${ev.txnRef} · ${ev.live ? 'Live from the UPI app' : 'Sample data'}</div>
-          <div class="text-lg font-bold text-white">${money(ev.amount)} to <span class="break-all">${ev.payee}</span></div>
-          <div class="flex items-center gap-2">${tierBadge(ev.tier)}<span class="text-xs text-slate-200">Score ${ev.score}${ev.score === '-' ? '' : ' out of 100'}</span></div>
-          <div class="text-xs text-slate-300">${ev.live ? ACTIONS[ev.action] + '. ' : ''}Status: <strong class="text-white">${STATUS[ev.holdState]}</strong></div>
+    function renderDetail() {
+      const a = state.alerts[state.selectedIdx] || state.alerts[0];
+      if (!a) return;
+      const isSafe = ['Allowed (Safe)', 'Money sent'].includes(a.status);
+      el('detailCard').innerHTML = `
+        <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-3">
+          <div>
+            <div class="text-[11px] font-mono text-slate-400">${a.id} &middot; ${a.payee}</div>
+            <h3 class="text-base font-bold text-white mt-0.5">${a.badge}</h3>
+            <div class="text-[11px] text-slate-300 mt-0.5">${a.live ? 'Live from the UPI app' : 'Sample data'}${a.attack ? '' : ' &middot; ' + money(a.amount)} &middot; ${a.status}</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${isSafe ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${a.score}/100</span>
         </div>
-        <div>
-          <div class="text-xs font-semibold text-white mb-1">Why it was flagged</div>
-          <ul class="list-disc pl-4 space-y-1 text-[12px] text-slate-200">${why.map(r => `<li>${r}</li>`).join('') || '<li>No risk signs found</li>'}</ul>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 leading-relaxed">
+          <div class="text-[10px] uppercase tracking-wider font-bold text-emerald-400 mb-1">Plain-English Summary</div>
+          ${a.plainWhy}
         </div>
-        <div>
-          <div class="text-xs font-semibold text-white mb-1">Warning signs</div>
-          <div class="flex flex-wrap gap-1">${threatPills(ev.threats, ev)}</div>
-          ${ev.live ? '<p class="text-[11px] text-slate-400 mt-1">The app reports only calls, screen sharing and SMS-reading apps, all simulated in this demo.</p>' : ''}
+
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+            <div class="text-[10px] text-slate-400">1. User Behaviour</div>
+            <div class="font-semibold text-white mt-0.5">${a.checks.behaviour}</div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+            <div class="text-[10px] text-slate-400">2. Phone &amp; Malware</div>
+            <div class="font-semibold text-amber-300 mt-0.5">${a.checks.device}</div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+            <div class="text-[10px] text-slate-400">3. Receiver Network</div>
+            <div class="font-semibold text-rose-300 mt-0.5">${a.checks.network}</div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+            <div class="text-[10px] text-slate-400">4. Payment Intent / KYB</div>
+            <div class="font-semibold text-indigo-300 mt-0.5">${a.checks.intent}</div>
+          </div>
         </div>
-        ${families}
-        <div class="grid grid-cols-2 gap-2">
-          ${button('actReleaseBtn', 'Release payment', 'bg-slate-800 border border-slate-700 text-emerald-300', ev.holdState !== 'held')}
-          ${button('actBlockBtn', 'Keep blocked', 'bg-slate-800 border border-slate-700 text-amber-300', done || ev.holdState === 'blocked')}
-          ${button('actFraudBtn', 'Mark as fraud', 'bg-rose-600 text-white', ev.holdState === 'fraud')}
-          ${button('actReportBtn', 'Download report (for 1930)', 'bg-indigo-600 text-white', false)}
+
+        ${a.forensics ? `
+        <div class="bg-cyan-950/30 border border-cyan-500/40 rounded-xl p-3 text-[11px] space-y-1">
+          <div class="font-bold text-cyan-300">Honeypot Lawful Forensics (Ready for 1930 / Police)</div>
+          <div class="text-slate-300">Attacker IP: <strong class="font-mono text-amber-200">${a.forensics.ip}</strong></div>
+          <div class="text-slate-300">Hardware Key Hash: <strong class="font-mono text-white">${a.forensics.hwKey}</strong></div>
+          <div class="text-slate-300">Decoy Route Hit: <strong class="font-mono text-cyan-200">${a.forensics.bait}</strong></div>
+        </div>` : ''}
+
+        <div class="grid ${a.attack ? 'grid-cols-1' : 'grid-cols-3'} gap-2 pt-1">
+          <button id="btnAllow" type="button" ${a.attack ? 'hidden' : ''} class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-emerald-300">Allow</button>
+          <button id="btnBlock" type="button" ${a.attack ? 'hidden' : ''} class="py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white">Reverse &amp; Block</button>
+          <button id="btnReport" type="button" class="py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">1930 Report</button>
         </div>
       `;
 
-      el('actReleaseBtn').addEventListener('click', () => decide(ev, 'released', 'Released'));
-      el('actBlockBtn').addEventListener('click', () => decide(ev, 'blocked', 'Kept blocked'));
-      el('actFraudBtn').addEventListener('click', () => decide(ev, 'fraud', 'Marked as fraud'));
-      el('actReportBtn').addEventListener('click', () => downloadReport(ev));
+      el('btnAllow').addEventListener('click', () => {
+        a.status = 'Allowed (Safe)';
+        toast(a.live ? `${a.id} marked allowed (this dashboard only).` : `${a.id} released and logged.`);
+        renderAll();
+      });
+      el('btnBlock').addEventListener('click', () => {
+        a.status = 'Reversed & Blocked';
+        toast(a.live ? `${a.id} marked blocked (this dashboard only).` : `${a.id} reversed. Payee added to mule blacklist.`);
+        renderAll();
+      });
+      el('btnReport').addEventListener('click', () => {
+        el('reportPre').textContent = JSON.stringify(a.live ? { helpline: '1930', source: 'TrustPath UPI app', dashboard_status: a.status, ...a.raw } : {
+          helpline: '1930',
+          txn_id: a.id,
+          payee_vpa_hmac: 'sha256_redacted_32bytes',
+          amount_inr: a.amount,
+          risk_score: a.score,
+          detected_flags: a.flags,
+          summary: a.plainWhy,
+          forensics: a.forensics || { note: 'Standard banking hold bundle' }
+        }, null, 2);
+        el('reportModal').classList.remove('hidden');
+      });
     }
 
-    // Live payments from the UPI app. Text is escaped here because the tables insert it as HTML.
-    const esc = (s) => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-    const seenRefs = new Set();
-    const TIERS = { Allow: 'low', Warn: 'moderate', Pause: 'high', Protect: 'critical', Call: 'high', Family: 'high', Limit: 'high' };
+    function renderShields() {
+      el('shieldsGrid').innerHTML = SHIELDS.map(s => `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-300">${s.tag}</span>
+              <span class="text-[11px] font-bold ${s.status ? 'text-emerald-400' : 'text-slate-500'}">${s.status ? 'ACTIVE' : 'PAUSED'}</span>
+            </div>
+            <h3 class="text-sm font-bold text-white">${s.name}</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">${s.desc}</p>
+          </div>
+          <button data-sid="${s.id}" type="button" class="shield-toggle w-full py-1.5 rounded-lg text-xs font-semibold border transition ${
+            s.status ? 'bg-emerald-600/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-600/25' : 'bg-slate-800 border-slate-700 text-slate-400'
+          }">${s.status ? 'Turn Off' : 'Turn On'}</button>
+        </div>
+      `).join('');
 
-    async function pollAppEvents() {
-      try {
-        const { events } = await (await fetch('/v1/events')).json();
-        const fresh = events.filter(e => !seenRefs.has(e.ref));
-        let selected = state.selectedIdx > 0 ? state.events[state.selectedIdx] : null;
-        fresh.forEach(e => {
-          seenRefs.add(e.ref);
-          if (e.paid) {
-            const warned = state.events.findIndex(o => o.live && o.holdState === 'awaiting confirm' &&
-              o.userHash === esc(e.user) && o.payee === esc(e.payee) && o.amount === e.amount);
-            if (warned >= 0) state.events.splice(warned, 1);
+      document.querySelectorAll('.shield-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = SHIELDS.find(x => x.id === btn.dataset.sid);
+          if (item) {
+            item.status = !item.status;
+            renderShields();
+            toast(`${item.name} is now ${item.status ? 'ACTIVE' : 'PAUSED'}.`);
           }
-          state.events.unshift({
-            live: true, txnRef: esc(e.ref), userHash: esc(e.user), payee: esc(e.payee), amount: e.amount,
-            score: e.score ?? '-', tier: TIERS[e.decision], action: e.decision,
-            holdState: e.paid ? 'released' : ['Warn', 'Pause'].includes(e.decision) ? 'awaiting confirm' : e.decision === 'Limit' ? 'blocked' : 'held',
-            time: new Date().toLocaleTimeString(), why: e.reasons.map(esc),
-            threats: { onCallUnsaved: e.active_call, screenShare: e.screen_share, smsReader: e.sms_reader },
-            graph: { ageDays: e.payee_age_days, fanIn: e.payee_senders_24h, reports: e.payee_reports }
-          });
         });
-        if (fresh.length) { state.selectedIdx = Math.max(0, state.events.indexOf(selected)); renderAll(); }
-      } catch (err) { /* server restarting; try again on the next tick */ }
+      });
     }
-    setInterval(pollAppEvents, 2000);
 
+    function renderNetwork() {
+      const a = state.alerts[state.selectedIdx] || state.alerts[0];
+      const ring = a.isRing;
+      el('ringBadge').textContent = ring ? 'Mule Ring Found' : 'Clean Receiver';
+      el('ringBadge').className = `text-[11px] px-2.5 py-1 rounded-full font-semibold ${ring ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/15 text-emerald-300'}`;
+
+      const waves = () => {
+        el('waveList').innerHTML = state.waves.map(w => `
+        <div class="p-3 rounded-xl bg-rose-950/35 border border-rose-500/35 space-y-1">
+          <div class="flex justify-between font-bold text-rose-300">
+            <span>${w.id}: ${w.title}</span>
+            <span class="text-[11px] text-slate-400">${w.time}</span>
+          </div>
+          <div class="text-slate-300">${w.users} victims targeted across ${w.banks} banks &mdash; auto-protection active for all matching sessions.</div>
+        </div>
+      `).join('');
+      };
+      waves();
+      if (a.live) {
+        el('ringBadge').textContent = 'Not checked';
+        el('ringBadge').className = 'text-[11px] px-2.5 py-1 rounded-full font-semibold bg-slate-800 text-slate-300';
+        el('ringSvg').innerHTML = '';
+        el('ringSummary').textContent = 'No ring check for live app data. Select a SAMPLE alert to see one.';
+        return;
+      }
+
+      const senders = ring ? 4 : 1;
+      let lines = '', nodes = '';
+      for (let i = 0; i < senders; i++) {
+        const y = ring ? 30 + i * 42 : 95;
+        lines += `<line x1="55" y1="${y}" x2="170" y2="95" stroke="${ring ? '#f43f5e' : '#475569'}" stroke-width="1.8" stroke-dasharray="${ring ? '4 2' : '0'}" />`;
+        nodes += `<circle cx="45" cy="${y}" r="13" fill="#1e293b" stroke="#64748b" stroke-width="1.5" /><text x="45" y="${y + 3}" text-anchor="middle" fill="#cbd5e1" font-size="8.5">User ${i + 1}</text>`;
+      }
+      if (ring) {
+        lines += `<line x1="190" y1="95" x2="295" y2="55" stroke="#f59e0b" stroke-width="2" />`;
+        lines += `<line x1="190" y1="95" x2="295" y2="135" stroke="#f59e0b" stroke-width="2" />`;
+        nodes += `<circle cx="305" cy="55" r="15" fill="#451a03" stroke="#f59e0b" stroke-width="1.5" /><text x="305" y="58" text-anchor="middle" fill="#fcd34d" font-size="8">CashOut</text>`;
+        nodes += `<circle cx="305" cy="135" r="15" fill="#451a03" stroke="#f59e0b" stroke-width="1.5" /><text x="305" y="138" text-anchor="middle" fill="#fcd34d" font-size="8">CashOut</text>`;
+      }
+      el('ringSvg').innerHTML = `${lines}${nodes}<circle cx="180" cy="95" r="24" fill="${ring ? '#881337' : '#064e3b'}" stroke="${ring ? '#fb7185' : '#34d399'}" stroke-width="2" /><text x="180" y="93" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">Payee</text><text x="180" y="105" text-anchor="middle" fill="#cbd5e1" font-size="7.5">${a.fanIn} senders</text>`;
+      el('ringSummary').textContent = ring
+        ? `${a.payee} received money from ${a.fanIn} different people in 24h and forwarded ${a.passthrough} out within 60 minutes.`
+        : `${a.payee} shows normal personal activity (${a.fanIn} senders, ${a.passthrough} forwarded).`;
+    }
+
+    function renderKYB() {
+      el('kybTableBody').innerHTML = KYB_ACCOUNTS.map(k => `
+        <tr>
+          <td class="px-3.5 py-2.5 font-semibold text-white">${k.vpa}</td>
+          <td class="px-3.5 py-2.5 text-slate-300">${k.type}</td>
+          <td class="px-3.5 py-2.5">${k.aadhaar ? '<span class="text-emerald-400 font-semibold">Verified</span>' : '<span class="text-rose-400 font-semibold">Missing</span>'}</td>
+          <td class="px-3.5 py-2.5">${k.gst === null ? '<span class="text-slate-500">N/A (Personal)</span>' : (k.gst ? '<span class="text-emerald-400 font-semibold">Verified</span>' : '<span class="text-rose-400 font-semibold">Missing</span>')}</td>
+          <td class="px-3.5 py-2.5 text-slate-200">${k.status}</td>
+          <td class="px-3.5 py-2.5 text-right">
+            ${!k.aadhaar ? `<button data-kid="${k.id}" type="button" class="kyb-verify-btn px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold">Approve KYB</button>` : '<span class="text-[11px] text-emerald-400">Active</span>'}
+          </td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('.kyb-verify-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const acc = KYB_ACCOUNTS.find(x => x.id === btn.dataset.kid);
+          if (acc) {
+            acc.aadhaar = true;
+            if (acc.gst === false) acc.gst = true;
+            acc.status = 'Verified Business';
+            renderKYB();
+            toast(`DigiLocker Aadhaar + Business KYB approved for ${acc.vpa}.`);
+          }
+        });
+      });
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderAlerts();
+      renderDetail();
+      renderShields();
+      renderNetwork();
+      renderKYB();
+    }
+
+    // Login / Logout (Single Position: Company Fraud Admin)
+    function signIn(email) {
+      el('activeAdminEmail').textContent = email;
+      el('loginScreen').classList.add('hidden');
+      el('dashboardApp').classList.remove('hidden');
+      renderAll();
+      if (window.lucide) lucide.createIcons();
+      toast('Signed in as Company Fraud Admin.');
+    }
+
+    el('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = el('loginEmail').value.trim();
+      const pass = el('loginPassword').value;
+      if (!email || pass.length < 4) {
+        el('loginError').textContent = 'Please enter a valid work email and password.';
+        el('loginError').classList.remove('hidden');
+        return;
+      }
+      el('loginError').classList.add('hidden');
+      signIn(email);
+    });
+    el('demoLoginBtn').addEventListener('click', () => signIn('admin@trustpath.in'));
+    el('logoutBtn').addEventListener('click', () => {
+      el('dashboardApp').classList.add('hidden');
+      el('loginScreen').classList.remove('hidden');
+    });
+
+    // ---- Live data from the TrustPath UPI app ----
+    // Text from the app is escaped as it comes in, because the views insert it as HTML.
+    const esc = (v) => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    const money = (n) => `₹${n.toLocaleString('en-IN')}`;
+    const ACTIONS = { Allow: 'The app allowed it', Warn: 'The app warned the customer', Pause: 'The app asked the customer to pause', Protect: 'The app stopped it', Call: 'The app asked for a phone check', Family: 'The app asked the trusted person', Limit: 'Over the new-account limit' };
     const TRAPS = {
       HONEYPOT_TRAP: 'HONEYPOT TRAP: someone called the hidden bait route',
       RASP_TAMPER: 'Tampered app reported',
@@ -614,225 +625,67 @@
       FACE_MISMATCH: 'Face did not match at login',
       DEVICE_BLOCKED: 'Unlocked or changed phone blocked'
     };
-    let trapSeen = '';
+    const seen = new Set();
 
-    // Built with textContent only: the device string comes from the attacker.
-    function trapRow(a) {
-      const line = (text, cls) => { const d = document.createElement('div'); d.textContent = text; d.className = cls; return d; };
-      const row = document.createElement('div');
-      row.className = 'px-4 py-2.5 text-xs flex flex-wrap items-start gap-3';
-      const info = document.createElement('div');
-      info.className = 'flex-1 min-w-0 break-words';
-      info.append(
-        line(`Score ${a.score} · ${TRAPS[a.kind] || a.kind}`, 'font-bold text-white'),
-        line(`${a.case_id} · ${a.kind} · ${a.time}`, 'text-rose-200 font-mono'),
-        line(`${a.detail}${a.flags.length ? ' (' + a.flags.join(', ') + ')' : ''}${a.session_locked ? ' · User logged out' : ''}`, 'text-slate-200'),
-        line(`Customer ${a.user} · IP ${a.ip} · ${a.device}`, 'text-slate-400'));
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = 'Download case';
-      button.className = 'px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-white';
-      button.onclick = () => {
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(new Blob([JSON.stringify(a, null, 2)], { type: 'application/json' }));
-        link.download = a.case_id + '.json';
-        link.click();
-        URL.revokeObjectURL(link.href);
+    function eventAlert(e) {
+      const signs = [e.active_call && 'On Call', e.screen_share && 'Screen Share', e.sms_reader && 'SMS Reader'].filter(Boolean);
+      return {
+        live: true, raw: e, id: esc(e.ref), user: esc(e.user), payee: esc(e.payee), amount: e.amount, score: e.score ?? '-',
+        status: e.paid ? 'Money sent' : ['Warn', 'Pause'].includes(e.decision) ? 'Warned, not sent' : e.decision === 'Limit' ? 'Over limit' : 'Held (Paused)',
+        badge: ACTIONS[e.decision], category: 'app',
+        plainWhy: e.reasons.map(esc).join('. ') || 'No risk signs found',
+        checks: {
+          behaviour: 'Not reported', device: signs.join(' + ') || 'No call, screen share or SMS reader',
+          network: `${e.payee_senders_24h ?? 'Unknown'} payers in 24h, ${e.payee_reports ?? 'unknown'} reports`, intent: 'Not reported'
+        },
+        flags: signs, isRing: false, fanIn: e.payee_senders_24h
       };
-      row.append(info, button);
-      return row;
     }
 
-    async function pollTraps() {
+    function attackAlert(a) {
+      const flag = { HONEYPOT_TRAP: 'Honeypot Trap', RASP_TOKEN_DELAY_REPLAY: 'Token Delay', RASP_TOKEN_REPLAY: 'Token Replay', RASP_TAMPER: 'App Tamper', FACE_MISMATCH: 'Face Mismatch', DEVICE_BLOCKED: 'Bootloader' }[a.kind];
+      return {
+        live: true, attack: true, raw: a, id: esc(a.case_id), payee: `Customer ${esc(a.user)}`, amount: 0, score: a.score,
+        status: a.session_locked ? 'App Auto-Locked' : 'Attack Alert', badge: TRAPS[a.kind],
+        category: a.kind === 'HONEYPOT_TRAP' || a.kind.startsWith('RASP') ? 'honeypot' : 'device',
+        plainWhy: esc(`${a.detail}${a.flags.length ? ' (' + a.flags.join(', ') + ')' : ''}`),
+        checks: { behaviour: esc(a.time), device: esc(`IP ${a.ip} · ${a.device}`), network: 'Not checked', intent: 'No payment' },
+        flags: [flag]
+      };
+    }
+
+    // shortcut: polls every 2s and keeps decisions only in this page; a real console needs a push feed and saved decisions.
+    async function pollApp() {
       try {
-        const { alerts } = await (await fetch('/v1/alerts')).json();
-        const key = alerts.map(a => a.case_id).join();
-        if (key === trapSeen) return;
-        trapSeen = key;
-        document.getElementById('trapPanel').classList.toggle('hidden', !alerts.length);
-        document.getElementById('trapCount').textContent = alerts.length;
-        document.getElementById('trapList').replaceChildren(...alerts.slice().reverse().map(trapRow));
+        const get = async (url) => (await fetch(url)).json();
+        const [{ events }, { alerts }] = await Promise.all([get('/v1/events'), get('/v1/alerts')]);
+        const selected = state.selectedIdx > 0 ? state.alerts[state.selectedIdx] : null;
+        let added = false;
+        const add = (key, item) => {
+          if (seen.has(key)) return;
+          seen.add(key);
+          if (item.status === 'Money sent') {
+            const warned = state.alerts.findIndex(o => o.status === 'Warned, not sent' && o.user === item.user && o.payee === item.payee && o.amount === item.amount);
+            if (warned >= 0) state.alerts.splice(warned, 1);
+          }
+          state.alerts.unshift(item);
+          added = true;
+        };
+        events.forEach(e => add('e' + e.ref, eventAlert(e)));
+        alerts.forEach(a => add('a' + a.case_id, attackAlert(a)));
+        if (added) { state.selectedIdx = Math.max(0, state.alerts.indexOf(selected)); renderAll(); }
       } catch (err) { /* server restarting; try again on the next tick */ }
     }
-    setInterval(pollTraps, 2000);
-
-    function renderMuleGraph() {
-      const ev = state.events[state.selectedIdx] || state.events[0];
-      if (!ev) return;
-      const g = ev.graph;
-      if (ev.live) {
-        el('graphBadge').textContent = 'Not checked';
-        el('graphBadge').className = 'text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300';
-        el('muleSvg').innerHTML = '';
-        el('graphMeta').textContent = `Receiver account age: ${g.ageDays ?? 'unknown'} days · People who paid it in 24h: ${g.fanIn ?? 'unknown'} · Reports against it: ${g.reports ?? 'unknown'}. The app does not trace where money goes next.`;
-        return;
-      }
-      const badge = el('graphBadge');
-      badge.textContent = g.isRing ? 'Looks like a money-mule chain' : 'Looks normal';
-      badge.className = `text-[10px] px-2 py-0.5 rounded-full ${g.isRing ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'bg-emerald-500/15 text-emerald-300'}`;
-
-      const senders = g.isRing ? 4 : 1;
-      let lines = '', nodes = '';
-      for (let i = 0; i < senders; i++) {
-        const y = g.isRing ? 28 + i * 38 : 88;
-        lines += `<line x1="48" y1="${y}" x2="150" y2="88" stroke="${g.isRing ? '#f43f5e' : '#475569'}" stroke-width="1.6" stroke-dasharray="${g.isRing ? '4 2' : '0'}" />`;
-        nodes += `<circle cx="40" cy="${y}" r="11" fill="#1e293b" stroke="#64748b" stroke-width="1.5" /><text x="40" y="${y + 3}" text-anchor="middle" fill="#cbd5e1" font-size="8">P${i + 1}</text>`;
-      }
-      if (g.isRing) {
-        lines += `<line x1="168" y1="88" x2="270" y2="52" stroke="#f59e0b" stroke-width="2" />`;
-        lines += `<line x1="168" y1="88" x2="270" y2="124" stroke="#f59e0b" stroke-width="2" />`;
-        nodes += `<circle cx="276" cy="52" r="12" fill="#451a03" stroke="#f59e0b" stroke-width="1.5" /><text x="276" y="55" text-anchor="middle" fill="#fcd34d" font-size="7.5">Cash1</text>`;
-        nodes += `<circle cx="276" cy="124" r="12" fill="#451a03" stroke="#f59e0b" stroke-width="1.5" /><text x="276" y="127" text-anchor="middle" fill="#fcd34d" font-size="7.5">Cash2</text>`;
-      }
-      el('muleSvg').innerHTML = `${lines}${nodes}<circle cx="158" cy="88" r="20" fill="${g.isRing ? '#881337' : '#064e3b'}" stroke="${g.isRing ? '#fb7185' : '#34d399'}" stroke-width="2" /><text x="158" y="86" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="bold">Receiver</text><text x="158" y="97" text-anchor="middle" fill="#cbd5e1" font-size="7">${g.fanIn} payers</text>`;
-      el('graphMeta').textContent = `P = people paying in. Account is ${g.ageDays} days old and passes on ${Math.round(g.passthrough * 100)}% of what it receives. Telecom fraud-risk level ${g.friLevel} of 3.`;
-    }
-
-    function renderAll() {
-      renderKPIs();
-      renderQueue();
-      renderInspector();
-      renderMuleGraph();
-    }
-
-    // Filter buttons
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.filter = btn.dataset.filter;
-        document.querySelectorAll('.filter-btn').forEach(b => {
-          b.className = 'filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:text-white';
-        });
-        btn.className = 'filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600 text-white';
-        renderQueue();
-      });
-    });
-    el('searchBox').addEventListener('input', (e) => { state.search = e.target.value; renderQueue(); });
-
-    // Simulator event injectors
-    function pushSimEvent(template) {
-      const ref = `TXN${Date.now().toString().slice(-10)}`;
-      state.events.unshift({ ...template, txnRef: ref });
-      state.selectedIdx = 0;
-      renderAll();
-    }
-
-    el('simRootBtn').addEventListener('click', () => pushSimEvent({
-      userHash: 'u_99a0f412 (HMAC)', payee: 'unverified.shop@ybl', payeeType: 'merchant', amount: 42000,
-      score: 95, tier: 'critical', action: 'recommend_shadow_hold', holdState: 'held', holdWindowMins: 180, latencyMs: 60,
-      familiesFired: ['behaviour', 'context', 'payee_graph'], familyScores: { behaviour: 1.05, context: 2.80, payee_graph: 1.65, intent: 0.20 },
-      reasons: [{ code: 'CTX_BOOTLOADER_UNLOCKED', logodds: 1.65 }, { code: 'CTX_MAGISK_ZYGISK_SPOOF', logodds: 1.45 }],
-      threats: { onCallUnsaved: false, screenShare: false, remoteAccess: true, keyloggerSuspected: true, otpForwarder: false, duressPin: false, liquidationMins: null },
-      graph: { ageDays: 4, fanIn: 28, passthrough: 0.86, communityId: 120, friLevel: 3, isRing: true },
-      purpose: 'shopping', kycTier: 'unverified_merchant',
-      integrity: { bootloaderUnlocked: true, rootMagisk: true, shizukuActive: true, playIntegrity: 'SPOOFED_BASIC' }
-    }));
-
-    el('simGenuineCallBtn').addEventListener('click', () => pushSimEvent({
-      userHash: 'u_71a2c904 (HMAC)', payee: 'mother.lakshmi@okicici', payeeType: 'personal', amount: 35000,
-      score: 40, tier: 'moderate', action: 'warn', holdState: 'released', holdWindowMins: 0, latencyMs: 37,
-      familiesFired: ['context'], familyScores: { behaviour: 0.12, context: 0.85, payee_graph: 0.0, intent: 0.0 },
-      reasons: [{ code: 'CTX_ON_CALL_UNSAVED', logodds: 0.85 }],
-      threats: { onCallUnsaved: true, screenShare: false, remoteAccess: false, keyloggerSuspected: false, otpForwarder: false, duressPin: false, liquidationMins: null },
-      graph: { ageDays: 1920, fanIn: 1, passthrough: 0.01, communityId: 4, friLevel: 0, isRing: false }, purpose: 'family'
-    }));
-
-    el('simMalwareBtn').addEventListener('click', () => pushSimEvent({
-      userHash: 'u_55e1b802 (HMAC)', payee: 'apk.verify.pay@ybl', payeeType: 'personal', amount: 19800,
-      score: 91, tier: 'critical', action: 'recommend_shadow_hold', holdState: 'held', holdWindowMins: 180, latencyMs: 62,
-      familiesFired: ['behaviour', 'context', 'payee_graph'], familyScores: { behaviour: 0.88, context: 2.65, payee_graph: 1.44, intent: 0.10 },
-      reasons: [{ code: 'CTX_KEYLOGGER_ACCESSIBILITY', logodds: 1.55 }, { code: 'CTX_OTP_FORWARDER_APP', logodds: 1.38 }],
-      threats: { onCallUnsaved: false, screenShare: false, remoteAccess: true, keyloggerSuspected: true, otpForwarder: true, duressPin: false, liquidationMins: null },
-      graph: { ageDays: 6, fanIn: 24, passthrough: 0.81, communityId: 118, friLevel: 3, isRing: true }, purpose: 'bills'
-    }));
-
-    el('simDigitalArrestBtn').addEventListener('click', () => pushSimEvent({
-      userHash: 'u_82d4a119 (HMAC)', payee: 'customs.clearance@okaxis', payeeType: 'personal', amount: 75000,
-      score: 94, tier: 'critical', action: 'recommend_shadow_hold', holdState: 'held', holdWindowMins: 180, latencyMs: 59,
-      familiesFired: ['behaviour', 'context', 'payee_graph', 'intent'], familyScores: { behaviour: 1.60, context: 2.15, payee_graph: 1.79, intent: 1.41 },
-      reasons: [{ code: 'CTX_CALL_SCREENSHARE', logodds: 1.84 }, { code: 'INT_AUTHORITY_TO_PERSONAL', logodds: 1.41 }],
-      threats: { onCallUnsaved: true, screenShare: true, remoteAccess: false, keyloggerSuspected: false, otpForwarder: false, duressPin: false, liquidationMins: 12 },
-      graph: { ageDays: 4, fanIn: 38, passthrough: 0.90, communityId: 105, friLevel: 3, isRing: true }, purpose: 'courier_customs'
-    }));
-
-    el('simDuressBtn').addEventListener('click', () => pushSimEvent({
-      userHash: 'u_33f09c12 (HMAC)', payee: 'coerced.transfer@ybl', payeeType: 'personal', amount: 25000,
-      score: 100, tier: 'critical', action: 'duress_hold', holdState: 'held', holdWindowMins: 240, latencyMs: 55,
-      familiesFired: ['duress'], familyScores: { behaviour: 0.35, context: 0.85, payee_graph: 0.20, intent: 0.0 },
-      reasons: [{ code: 'DURESS_APP_LOCK_PIN', logodds: 4.50 }],
-      threats: { onCallUnsaved: true, screenShare: true, remoteAccess: false, keyloggerSuspected: false, otpForwarder: false, duressPin: true, liquidationMins: null },
-      graph: { ageDays: 90, fanIn: 3, passthrough: 0.15, communityId: 44, friLevel: 1, isRing: false }, purpose: 'family'
-    }));
-
-    el('simOutbreakBtn').addEventListener('click', () => {
-      state.outbreaks.unshift({
-        id: `OB_${Date.now().toString().slice(-4)}`,
-        users: 7,
-        banks: 3,
-        scenario: 'Keylogger + OTP-Forward APK Campaign',
-        community: 118,
-        time: new Date().toLocaleTimeString()
-      });
-      el('outbreakBadge').textContent = `${state.outbreaks.length} Active`;
-      el('outbreakBadge').className = 'text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40';
-      el('outbreakList').innerHTML = state.outbreaks.map(ob => `
-        <div class="p-3 rounded-xl bg-rose-950/40 border border-rose-500/40 text-slate-200 space-y-1">
-          <div class="flex justify-between font-bold text-rose-300">
-            <span>Sample wave ${ob.id}</span>
-            <span>${ob.time}</span>
-          </div>
-          <div><strong>${ob.scenario}</strong></div>
-          <div class="text-[11px] text-slate-300">${ob.users} people at ${ob.banks} banks</div>
-          <div class="text-[11px] text-amber-300">Similar new payments would be treated as riskier.</div>
-        </div>
-      `).join('');
-      showToast('Sample scam wave added.');
-    });
-
-    function completeLogin(email, role) {
-      el('activeAnalystBadge').textContent = `${role} (${email.split('@')[0]})`;
-      el('loginScreen').classList.add('hidden');
-      el('dashboardApp').classList.remove('hidden');
-      showToast(`Signed in as ${role}`);
-      renderAll();
-      if (window.lucide) lucide.createIcons();
-    }
-
-    el('loginForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const email = el('loginEmail').value.trim();
-      const pass = el('loginPassword').value;
-      const otp = el('loginOtp').value.trim();
-      if (!email || pass.length < 4 || otp.length < 4) {
-        el('loginError').textContent = 'Enter valid company email, password (4+ chars), and 2FA token.';
-        el('loginError').classList.remove('hidden');
-        return;
-      }
-      el('loginError').classList.add('hidden');
-      completeLogin(email, el('loginRole').value);
-    });
-
-    el('demoLoginBtn').addEventListener('click', () => {
-      completeLogin('analyst@trustpath-bank.in', el('loginRole').value);
-    });
-
-    el('logoutBtn').addEventListener('click', () => {
-      el('dashboardApp').classList.add('hidden');
-      el('loginScreen').classList.remove('hidden');
-      showToast('Signed out of TrustPath SOC.');
-    });
+    setInterval(pollApp, 2000);
 
     // The review desk is served by the UPI app. Same host name as this page, so its sign-in cookie works.
     const APP_ORIGIN = `http://${location.hostname || '127.0.0.1'}:5000`;
     el('deskLink').href = APP_ORIGIN + '/admin';
-    const TABS = { tabPayments: 'paymentsView', tabDesk: 'deskView', tabTrail: 'trailView' };
-    function showTab(tab) {
-      Object.entries(TABS).forEach(([button, view]) => {
-        el(view).classList.toggle('hidden', button !== tab);
-        el(button).setAttribute('aria-pressed', button === tab);
-      });
-      if (tab === 'tabDesk' && !el('deskFrame').src) el('deskFrame').src = APP_ORIGIN + '/admin';
-    }
-    Object.keys(TABS).forEach(tab => el(tab).addEventListener('click', () => showTab(tab)));
+    window.addEventListener('message', (e) => {
+      if (e.origin !== APP_ORIGIN || !Number.isInteger(e.data?.trustpathWaiting)) return;
+      el('deskBadge').textContent = e.data.trustpathWaiting;
+      el('deskBadge').classList.toggle('hidden', !e.data.trustpathWaiting);
+    });
 
     // Money trail. Names from the data are escaped because they are inserted as HTML.
     function renderTrail(t) {
@@ -901,13 +754,94 @@
         say('The dashboard server is not reachable.');
       }
     });
-    window.addEventListener('message', (e) => {
-      if (e.origin !== APP_ORIGIN || !Number.isInteger(e.data?.trustpathWaiting)) return;
-      el('deskBadge').textContent = e.data.trustpathWaiting;
-      el('deskBadge').classList.toggle('hidden', !e.data.trustpathWaiting);
+    // Navigation tabs
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const view = tab.dataset.view;
+        document.querySelectorAll('.nav-tab').forEach(t => {
+          t.className = 'nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white';
+        });
+        tab.className = 'nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white';
+        ['live', 'shields', 'network', 'kyb', 'desk', 'trail'].forEach(v => el(`view-${v}`).classList.toggle('hidden', v !== view));
+        if (view === 'desk' && !el('deskFrame').src) el('deskFrame').src = APP_ORIGIN + '/admin';
+      });
     });
 
-    renderAll();
+    // Queue filters
+    document.querySelectorAll('.flt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.filter = btn.dataset.filter;
+        document.querySelectorAll('.flt-btn').forEach(b => b.className = 'flt-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300');
+        btn.className = 'flt-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600 text-white';
+        renderAlerts();
+      });
+    });
+
+    // Simulation triggers
+    function addSim(obj) {
+      state.alerts.unshift({ ...obj, id: `TXN-${Date.now().toString().slice(-5)}` });
+      state.selectedIdx = 0;
+      renderAll();
+      toast(`New event: ${obj.badge}`);
+    }
+
+    el('simSafeCallBtn').addEventListener('click', () => addSim({
+      payee: 'mom.lakshmi@okicici', amount: 30000, score: 38, status: 'Allowed (Safe)',
+      badge: 'Genuine Call Protected', category: 'safe',
+      plainWhy: 'Customer was on an unsaved call, but paid a verified family account. Only 1 signal triggered, so TrustPath never blocked it.',
+      checks: { behaviour: 'Normal', device: 'On Call Only', network: 'Trusted Account', intent: 'Family' },
+      flags: ['Genuine Call Protected'], isRing: false, fanIn: 1, passthrough: '1%'
+    }));
+
+    el('simMalwareBtn').addEventListener('click', () => addSim({
+      payee: 'apk.steal.pay@ybl', amount: 18500, score: 91, status: 'Held (Paused)',
+      badge: 'Keylogger + OTP Forwarder', category: 'device',
+      plainWhy: 'Malicious app detected reading keystrokes via Accessibility and forwarding bank OTPs. Payment paused before money left.',
+      checks: { behaviour: 'High Amount', device: 'Keylogger + OTP Fwd', network: 'Mule Account', intent: 'No Biz KYB' },
+      flags: ['Keylogger', 'OTP Forwarder'], isRing: true, fanIn: 23, passthrough: '84%'
+    }));
+
+    el('simRootBtn').addEventListener('click', () => addSim({
+      payee: 'unverified.shop@axl', amount: 42000, score: 94, status: 'Held (Paused)',
+      badge: 'Root / Bootloader Spoof', category: 'device',
+      plainWhy: 'Hardware Key Attestation proved the bootloader is unlocked and Magisk/Shizuku tried to fake Play Integrity. Receiver also lacks Business KYB.',
+      checks: { behaviour: 'High Risk', device: 'Unlocked Bootloader + Magisk', network: 'Fresh Ring', intent: 'No Biz KYB' },
+      flags: ['Root/Magisk', 'Bootloader', 'No Biz KYB'], isRing: true, fanIn: 27, passthrough: '86%'
+    }));
+
+    el('simHoneypotBtn').addEventListener('click', () => addSim({
+      payee: 'token.replay@ybl', amount: 48000, score: 100, status: 'App Auto-Locked',
+      badge: 'Honeypot & Token Delay', category: 'honeypot',
+      plainWhy: 'Hacker decompiled the app, delayed the OTP token by 128s, and hit our decoy bait route. App auto-locked and sent attacker IP & hardware key hash.',
+      checks: { behaviour: 'Token Delayed 128s', device: 'Frida + Repackaged APK', network: 'Mule Ring', intent: 'Bait Route Hit' },
+      flags: ['Honeypot Trap', 'Token Delay'], isRing: true, fanIn: 34, passthrough: '93%',
+      forensics: { ip: '103.21.58.194 (AS55836)', hwKey: 'tee_4b1a...72e9', bait: '/v1/internal/debug_token_bypass' }
+    }));
+
+    el('simDuressBtn').addEventListener('click', () => addSim({
+      payee: 'coerced.scammer@ybl', amount: 25000, score: 100, status: 'Silent Duress Hold',
+      badge: 'App-Lock Duress PIN', category: 'held',
+      plainWhy: 'Victim entered their secret panic PIN. Phone showed a normal "Processing..." screen so the scammer noticed nothing, while TrustPath froze funds for 240 mins.',
+      checks: { behaviour: 'Panic Trigger', device: 'Duress PIN + Screen Share', network: 'Flagged', intent: 'Coerced Payment' },
+      flags: ['Duress PIN', 'Silent Hold'], isRing: false, fanIn: 4, passthrough: '15%'
+    }));
+
+    el('triggerWaveBtn').addEventListener('click', () => {
+      state.waves.unshift({
+        id: `WAVE-0${state.waves.length + 1}`,
+        title: 'Keylogger + OTP-Forwarding Fake KYC APK Wave',
+        users: 6, banks: 3, time: 'Just now'
+      });
+      renderNetwork();
+      toast('New 60-minute scam wave detected & broadcast to all banks.');
+    });
+
+    el('closeModalBtn').addEventListener('click', () => el('reportModal').classList.add('hidden'));
+    el('copyJsonBtn').addEventListener('click', () => {
+      if (navigator.clipboard) navigator.clipboard.writeText(el('reportPre').textContent).catch(() => {});
+      toast('1930 Report JSON copied.');
+    });
+
     if (window.lucide) lucide.createIcons();
   </script>
 </body>

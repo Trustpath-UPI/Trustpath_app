@@ -102,6 +102,26 @@ class DuressResponse(BaseModel):
     hold_window_mins: int = 240
 
 
+class HoneypotTamperRequest(BaseModel):
+    request_id: str
+    user_hash: str
+    bait_endpoint: str = "/v1/internal/debug_token_bypass"
+    apk_repackaged: bool = False
+    frida_detected: bool = False
+    debugger_attached: bool = False
+    token_delay_secs: int = 0
+    hw_key_hash: str
+    device_model: str = "unknown"
+    triggered_at: datetime
+
+
+class HoneypotTamperResponse(BaseModel):
+    request_id: str
+    action: Literal["lock_app_and_revoke_tokens"] = "lock_app_and_revoke_tokens"
+    decoy_client_message: str = "Temporary network error. Please retry later."
+    forensic_case_id: str
+
+
 class AppEvent(BaseModel):
     """A payment decision already made by the TrustPath UPI app, shown on the dashboard."""
 
