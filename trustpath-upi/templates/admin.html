@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrustPath Review Desk</title>
+<style>
+  :root { --bg:#f4f5f7; --card:#fff; --ink:#1d2433; --muted:#667085; --line:#e4e7ec; --brand:#0b57d0; --ok:#1f8a4c; --bad:#b42318; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: var(--bg); color: var(--ink); }
+  main { max-width: 760px; margin: 0 auto; padding: 20px 16px 60px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 26px 0 10px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .card { background: var(--card); border:1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  .hidden { display:none !important; }
+  .top { display:flex; justify-content:space-between; align-items:center; gap: 12px; }
+  label { display:block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  input { padding: 9px 10px; font-size: 15px; border:1px solid var(--line); border-radius: 8px; }
+  input.wide { width: 100%; }
+  button { font: inherit; padding: 9px 16px; border-radius: 8px; border:1px solid var(--line); background:#fff; cursor:pointer; white-space:nowrap; }
+  button.ok { background: var(--ok); color:#fff; border-color: var(--ok); }
+  button.bad { background: var(--bad); color:#fff; border-color: var(--bad); }
+  button.main { background: var(--brand); color:#fff; border-color: var(--brand); }
+  .story { white-space: pre-wrap; background:#f9fafb; border-radius: 8px; padding: 10px 12px; margin: 10px 0; font-size: 14px; line-height: 1.5; }
+  .meta { display:flex; flex-wrap:wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+  .files { display:flex; flex-wrap:wrap; gap: 10px; margin: 10px 0; }
+  .files img { width: 120px; height: 90px; object-fit: cover; border-radius: 8px; border:1px solid var(--line); }
+  .files a.pdf { display:inline-block; padding: 8px 12px; border:1px solid var(--line); border-radius: 8px; font-size: 13px; text-decoration:none; color: var(--brand); }
+  .actions { display:flex; flex-wrap:wrap; gap: 10px; align-items:flex-end; margin-top: 12px; }
+  .actions .grow { flex:1; min-width: 160px; }
+  .pill { display:inline-block; padding: 2px 10px; border-radius: 10px; font-size: 12px; }
+  .pill.approved { background:#e3f5e9; color: var(--ok); } .pill.rejected { background:#fde8e6; color: var(--bad); }
+  .faces { display:flex; flex-wrap:wrap; gap: 10px; margin: 10px 0; }
+  .faces figure { margin:0; text-align:center; font-size: 12px; color: var(--muted); }
+  .faces img { width: 130px; height: 100px; object-fit: contain; background:#f2f4f7; border-radius: 8px; border:1px solid var(--line); display:block; }
+  .faces figure.doc img { border: 2px solid var(--brand); }
+  .error { color: var(--bad); font-size: 14px; min-height: 18px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <h1>TrustPath Review Desk</h1>
+      <div class="muted">Check each community report and its proof, then approve or reject it. Approved stories are published without the reporter's name.</div>
+    </div>
+    <button id="logout" class="hidden">Log out</button>
+  </div>
+
+  <div class="card" id="login-card">
+    <form id="login-form">
+      <label for="pw">Reviewer password</label>
+      <input id="pw" type="password" class="wide" autocomplete="current-password">
+      <button class="main" type="submit" style="margin-top:12px">Log in</button>
+      <div class="error" id="login-error"></div>
+    </form>
+  </div>
+
+  <div id="desk" class="hidden">
+    <h2>Face checks the AI was not sure about (<span id="faces-count">0</span> waiting)</h2>
+    <div class="muted">These users are inside the app with payments off. Compare the camera pictures with the ID photo (blue border). Approve only if it is clearly the same person and the head turned both ways.</div>
+    <div class="error" id="faces-ai"></div>
+    <div id="faces"></div>
+    <h2>DigiLocker ID photos (demo)</h2>
+    <div class="muted">Stand-in for the Aadhaar and PAN photos DigiLocker holds. Use only photos of people who agreed. They are saved on this computer.</div>
+    <div id="idphotos"></div>
+    <h2>Verification calls (<span id="calls-count">0</span> waiting)</h2>
+    <div class="muted">New accounts (under 24 hours old) asking to pay over ₹10,000. Call the user, check their details, then approve or decline.</div>
+    <div id="calls"></div>
+    <h2>Calls to trusted persons (<span id="family-count">0</span> waiting)</h2>
+    <div class="muted">Demo stand-in for the phone call: the trusted person hears who is being paid and how much, and presses 1 to approve or 2 to decline.</div>
+    <div id="family"></div>
+    <h2>Waiting for review (<span id="pending-count">0</span>)</h2>
+    <div id="pending"></div>
+    <h2>Already reviewed</h2>
+    <div id="done"></div>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function api(path, body) {
+  const opts = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+  const r = await fetch(path, opts);
+  let data = {};
+  try { data = await r.json(); } catch (e) {}
+  return { ok: r.ok, data };
+}
+
+function filesHtml(files) {
+  if (!files.length) return '<div class="muted">No proof attached.</div>';
+  return '<div class="files">' + files.map((f) => f.image
+    ? `<a href="${esc(f.url)}" target="_blank" rel="noopener"><img src="${esc(f.url)}" alt="${esc(f.name)}"></a>`
+    : `<a class="pill pdf" href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a>`).join("") + "</div>";
+}
+
+function head(r) {
+  const amount = r.amount ? `<span>Amount lost: ₹${Number(r.amount).toLocaleString("en-IN")}</span>` : "";
+  return `<h3 style="margin:0 0 6px">${esc(r.title)}</h3>
+    <div class="meta"><span>${esc(r.kind)}</span><span>Reporter: ${esc(r.reporter)}</span><span>${esc(r.created)}</span>${amount}</div>
+    <div class="story">${esc(r.story)}</div>${filesHtml(r.files)}`;
+}
+
+function pendingCard(r) {
+  return `<div class="card" data-id="${r.id}">${head(r)}
+    <div class="actions">
+      <div><label>Points</label><input type="number" class="pts" value="${Number(r.suggested)}" min="10" max="500" style="width:90px"></div>
+      <button class="ok" data-act="approve">Approve and publish</button>
+      <div class="grow"><label>Reason (needed to reject)</label><input class="reason wide" maxlength="200" placeholder="e.g. No proof attached"></div>
+      <button class="bad" data-act="reject">Reject</button>
+    </div>
+    <div class="error"></div></div>`;
+}
+
+function doneCard(r) {
+  const label = r.status === "approved" ? `<span class="pill approved">Published, +${r.points} points</span>`
+                                         : `<span class="pill rejected">Rejected: ${esc(r.reason)}</span>`;
+  return `<div class="card">${head(r)}${label}</div>`;
+}
+
+function callCard(c) {
+  const open = c.status === "pending";
+  return `<div class="card" data-call="${c.id}"><div><b>${esc(c.who)}</b> wants to pay <b>₹${Number(c.amount).toLocaleString("en-IN")}</b> to ${esc(c.payee)}</div>
+    <div class="meta"><span>${esc(c.created)}</span><span>${esc(c.vpa)}</span></div>
+    ${open ? `<div class="actions"><button class="ok" data-callact="approved">Verified, approve</button><button class="bad" data-callact="declined">Decline</button></div><div class="error"></div>`
+           : `<span class="pill ${c.status === "declined" ? "rejected" : "approved"}">${esc(c.status)}</span>`}</div>`;
+}
+
+function familyCard(c) {
+  const open = c.status === "pending";
+  return `<div class="card" data-fam="${c.id}"><div>Calling <b>${esc(c.trusted)}</b> about <b>${esc(c.who)}</b> paying <b>₹${Number(c.amount).toLocaleString("en-IN")}</b> to ${esc(c.payee)} (very low rating)</div>
+    <div class="meta"><span>${esc(c.created)}</span><span>${esc(c.vpa)}</span></div>
+    ${open ? `<div class="actions"><button class="ok" data-famact="approved">Pressed 1: approve</button><button class="bad" data-famact="declined">Pressed 2: decline</button></div><div class="error"></div>`
+           : `<span class="pill ${c.status === "declined" ? "rejected" : "approved"}">${esc(c.status)}</span>`}</div>`;
+}
+
+function figure(src, label, cls) {
+  return `<figure class="${cls || ""}"><img src="${esc(src)}" alt="${esc(label)}"><figcaption>${esc(label)}</figcaption></figure>`;
+}
+
+function faceCard(a) {
+  const camera = a.turns.filter((k) => a.frames[k]).map((k) => figure(a.frames[k], k === "center" ? "Front" : "Asked: turn " + k));
+  const docs = Object.entries(a.docs).map(([k, v]) => figure(v, "ID: " + k, "doc"));
+  return `<div class="card" data-face="${a.id}"><div><b>${esc(a.who)}</b> is waiting to be verified (payments off)</div>
+    <div class="meta"><span>${esc(a.created)}</span><span>${a.score === null ? "No AI score" : "AI similarity " + Number(a.score).toFixed(2)}</span></div>
+    <div class="story">${esc(a.reason)}</div>
+    <div class="faces">${camera.concat(docs).join("")}</div>
+    ${docs.length ? "" : '<div class="error">No ID photo to compare with. Add one below to enable approval.</div>'}
+    <div class="actions"><button class="ok" data-faceact="approved" ${docs.length ? "" : "disabled"}>Same person, approve</button><button class="bad" data-faceact="declined">Decline</button></div>
+    <div class="error"></div></div>`;
+}
+
+function personCard(p) {
+  return `<div class="card" data-phone="${esc(p.phone)}"><b>${esc(p.name)}</b> (${esc(p.phone)})
+    <div class="faces">${Object.entries(p.docs).map(([k, v]) => figure(v, k, "doc")).join("") || '<div class="muted">No ID photo yet.</div>'}</div>
+    <div class="actions"><select class="doc" aria-label="Document"><option value="aadhaar">Aadhaar</option><option value="pan">PAN</option></select>
+      <input type="file" class="photo" accept="image/jpeg,image/png" aria-label="ID photo of ${esc(p.name)}"><button class="main" data-upload>Save photo</button></div>
+    <div class="error"></div></div>`;
+}
+
+// Redrawn only when something changed, so a chosen file or a half-typed reason is not wiped every few seconds.
+let facesSeen = "", peopleSeen = "";
+async function loadFaces() {
+  const res = await api("/api/admin/faces");
+  if (!res.ok) return;
+  const waiting = JSON.stringify(res.data.waiting), people = JSON.stringify(res.data.people);
+  $("faces-count").textContent = res.data.waiting.length;
+  $("faces-ai").textContent = res.data.ai ? "" : "The AI model is not available: every face check comes here.";
+  if (waiting !== facesSeen) $("faces").innerHTML = res.data.waiting.map(faceCard).join("") || '<div class="muted">Nothing waiting.</div>';
+  if (people !== peopleSeen) $("idphotos").innerHTML = res.data.people.map(personCard).join("");
+  facesSeen = waiting; peopleSeen = people;
+}
+setInterval(() => { if (!$("desk").classList.contains("hidden")) loadFaces(); }, 4000);
+
+$("faces").onclick = async (e) => {
+  const btn = e.target.closest("[data-faceact]");
+  if (!btn) return;
+  const card = btn.closest("[data-face]");
+  const res = await api("/api/admin/face", { id: Number(card.dataset.face), decision: btn.dataset.faceact });
+  if (!res.ok) { card.querySelector(".error:last-child").textContent = res.data.error || "Could not save"; return; }
+  loadFaces();
+};
+
+$("idphotos").onclick = async (e) => {
+  const btn = e.target.closest("[data-upload]");
+  if (!btn) return;
+  const card = btn.closest("[data-phone]");
+  const file = card.querySelector(".photo").files[0];
+  const error = card.querySelector(".error");
+  if (!file) { error.textContent = "Choose a photo first"; return; }
+  const form = new FormData();
+  form.append("phone", card.dataset.phone);
+  form.append("doc", card.querySelector(".doc").value);
+  form.append("photo", file);
+  error.textContent = "";
+  const r = await fetch("/api/admin/idphoto", { method: "POST", body: form });
+  if (!r.ok) { error.textContent = (await r.json().catch(() => ({}))).error || "Could not save"; return; }
+  loadFaces();
+};
+
+async function load() {
+  const res = await api("/api/admin/queue");
+  if (!res.ok) { $("login-card").classList.remove("hidden"); $("desk").classList.add("hidden"); $("logout").classList.add("hidden"); return; }
+  $("login-card").classList.add("hidden");
+  $("desk").classList.remove("hidden");
+  $("logout").classList.remove("hidden");
+  loadFaces();
+  $("calls-count").textContent = res.data.calls.filter((c) => c.status === "pending").length;
+  $("calls").innerHTML = res.data.calls.map(callCard).join("") || '<div class="muted">No calls needed.</div>';
+  $("family-count").textContent = res.data.family.filter((c) => c.status === "pending").length;
+  $("family").innerHTML = res.data.family.map(familyCard).join("") || '<div class="muted">No calls yet.</div>';
+  $("pending-count").textContent = res.data.pending.length;
+  $("pending").innerHTML = res.data.pending.map(pendingCard).join("") || '<div class="muted">Nothing waiting. Nice.</div>';
+  $("done").innerHTML = res.data.done.map(doneCard).join("") || '<div class="muted">No reviews yet.</div>';
+}
+
+$("login-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const res = await api("/api/admin/login", { password: $("pw").value });
+  if (!res.ok) { $("login-error").textContent = res.data.error || "Login failed"; return; }
+  $("pw").value = ""; $("login-error").textContent = "";
+  load();
+};
+
+$("logout").onclick = async () => { await api("/api/admin/logout", {}); load(); };
+
+$("calls").onclick = async (e) => {
+  const btn = e.target.closest("[data-callact]");
+  if (!btn) return;
+  const card = btn.closest("[data-call]");
+  const res = await api("/api/admin/call", { id: Number(card.dataset.call), decision: btn.dataset.callact });
+  if (!res.ok) { card.querySelector(".error").textContent = res.data.error || "Could not save"; return; }
+  load();
+};
+
+$("family").onclick = async (e) => {
+  const btn = e.target.closest("[data-famact]");
+  if (!btn) return;
+  const card = btn.closest("[data-fam]");
+  const res = await api("/api/admin/family", { id: Number(card.dataset.fam), decision: btn.dataset.famact });
+  if (!res.ok) { card.querySelector(".error").textContent = res.data.error || "Could not save"; return; }
+  load();
+};
+
+$("pending").onclick = async (e) => {
+  const btn = e.target.closest("[data-act]");
+  if (!btn) return;
+  const card = btn.closest("[data-id]");
+  const body = { id: Number(card.dataset.id), decision: btn.dataset.act };
+  if (btn.dataset.act === "approve") body.points = Number(card.querySelector(".pts").value);
+  else body.reason = card.querySelector(".reason").value;
+  const res = await api("/api/admin/review", body);
+  if (!res.ok) { card.querySelector(".error").textContent = res.data.error || "Could not save"; return; }
+  load();
+};
+
+load();
+</script>
+</body>
+</html>

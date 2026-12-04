@@ -1,0 +1,13 @@
+# private: real ID photos and users' proof files
+digilocker_photos/
+uploads/
+.env
+# downloaded face models (see trustpath-upi/README.md)
+trustpath-upi/models/
+# presentation notes
+*.pdf
+*.docx
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/

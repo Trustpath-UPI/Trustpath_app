@@ -1,0 +1,75 @@
+{
+  "updated": "2026-12-03",
+  "items": [
+    {
+      "id": "n1", "category": "upi", "date": "2026-12-03", "source": "MediaNama",
+      "title": "UPI app market share cap may be delayed again",
+      "summary": "NPCI is considering another extension of the 31 December 2026 deadline for a 30% volume cap on any one UPI app. No decision has been announced.",
+      "tip": "",
+      "url": "https://www.medianama.com/2026/12/223-npci-may-extend-upi-market-share-cap-deadline/"
+    },
+    {
+      "id": "n2", "category": "fraud", "date": "2026-11-30", "source": "Bar and Bench",
+      "title": "Supreme Court: return frozen fraud money within 48 hours",
+      "summary": "Banks must release money frozen in cyber fraud cases to victims within 48 hours of a refund order, unless they record written reasons for the delay.",
+      "tip": "If you are scammed, call 1930 or report at cybercrime.gov.in at once.",
+      "url": "https://www.barandbench.com/news/digital-arrest-scams-supreme-court-says-banks-should-release-frozen-funds-to-victims-within-48-hours-of-refund-orders"
+    },
+    {
+      "id": "n3", "category": "bank", "date": "2026-11-30", "source": "MediaNama",
+      "title": "RBI finalises rules for holding suspected mule accounts",
+      "summary": "Banks will be able to put debit holds on highly suspicious transactions and accounts, with a time-bound review. The rules apply from 1 July 2027, or earlier if a bank chooses.",
+      "tip": "Never let anyone else receive or pass money through your bank account.",
+      "url": "https://www.medianama.com/2026/11/223-rbi-mule-account-hold-rules/"
+    },
+    {
+      "id": "n4", "category": "fraud", "date": "2026-11-30", "source": "The420",
+      "title": "Two arrested in Surat over fake app (APK) fraud",
+      "summary": "Police say the two brothers made and sold malicious Android apps linked to 1,328 complaints and about Rs 6.31 crore in alleged losses.",
+      "tip": "Do not install app files sent on WhatsApp or SMS.",
+      "url": "https://the420.in/surat-apk-cyber-fraud-brothers-arrested-case/"
+    },
+    {
+      "id": "n5", "category": "fraud", "date": "2026-11-26", "source": "Social News XYZ (IANS)",
+      "title": "Fake e-challan app cost a Goa resident Rs 12.69 lakh",
+      "summary": "Two people were arrested after a fake traffic fine message led the victim to install a malicious app.",
+      "tip": "Check traffic fines only on official government websites, never through a link in a message.",
+      "url": "https://www.socialnews.xyz/2026/11/26/goa-two-arrested-in-rs-12-69-lakh-e-challan-apk-cyber-fraud-case/"
+    },
+    {
+      "id": "n6", "category": "bank", "date": "2026-11-23", "source": "Business Today",
+      "title": "RBI proposes new safeguards against digital payment fraud",
+      "summary": "A draft would give customers more control over their digital payment channels and widen what counts as bank negligence. It is not final; comments are open until 14 December 2026.",
+      "tip": "",
+      "url": "https://www.businesstoday.in/personal-finance/story/rbi-proposes-stronger-digital-payment-safeguards-what-could-change-for-bank-customers-569185-2026-11-23"
+    },
+    {
+      "id": "n7", "category": "fraud", "date": "2026-11-21", "source": "The420",
+      "title": "Four arrested in Jamtara over fake UPI cashback offers",
+      "summary": "The accused allegedly posed as customer care, offered cashback and tricked people into installing malware disguised as an account update.",
+      "tip": "Customer care will not ask you to install an app to get cashback.",
+      "url": "https://the420.in/jamtara-upi-cashback-malware-fraud/"
+    },
+    {
+      "id": "n8", "category": "upi", "date": "2026-10-13", "source": "The Week",
+      "title": "UPI merchant fee put off until after Diwali",
+      "summary": "NPCI postponed a 0.4% fee on select merchant payments above Rs 2,000 that was due on 15 October, saying a new date would be notified separately.",
+      "tip": "",
+      "url": "https://www.theweek.in/news/biz-tech/2026/10/13/npci-defers-upi-mdr-until-after-diwali.html"
+    },
+    {
+      "id": "n9", "category": "upi", "date": "2026-07-05", "source": "TeamLease RegTech",
+      "title": "Biometric UPI payment limit raised to Rs 10,000",
+      "summary": "From 7 August 2026 the per-payment limit for approving UPI with your phone's fingerprint or face unlock rose from Rs 5,000 to Rs 10,000.",
+      "tip": "",
+      "url": "https://teamleaseregtech.com/updates/article/57522/npci-notified-regarding-the-enhancement-of-transaction-limit-for-on-de/"
+    },
+    {
+      "id": "n10", "category": "bank", "date": "2025-09-25", "source": "The Tribune (ANI)",
+      "title": "RBI requires two-factor checks for digital payments",
+      "summary": "From 1 April 2026 digital payments need at least two authentication factors, with at least one that changes for each transaction.",
+      "tip": "Never share an OTP or PIN with anyone.",
+      "url": "https://www.tribuneindia.com/news/business/rbi-unveils-new-directions-to-strengthen-digital-payment-security"
+    }
+  ]
+}

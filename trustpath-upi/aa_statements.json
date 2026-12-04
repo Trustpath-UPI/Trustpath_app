@@ -1,0 +1,1419 @@
+{
+ "_note": "Sample bank statements for the mock Account Aggregator. Keyed by mobile number.",
+ "9000000002": [
+  {
+   "date": "2025-01-01",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 5000,
+   "counterparty": "Ola Cabs"
+  },
+  {
+   "date": "2025-01-03",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 800,
+   "counterparty": "Fuel Station"
+  },
+  {
+   "date": "2025-01-03",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 1200,
+   "counterparty": "Divya"
+  },
+  {
+   "date": "2025-01-12",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 500,
+   "counterparty": "Chai Point"
+  },
+  {
+   "date": "2025-01-14",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 500,
+   "counterparty": "Zomato"
+  },
+  {
+   "date": "2025-01-15",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 200,
+   "counterparty": "Rent - Landlord"
+  },
+  {
+   "date": "2025-01-16",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 200,
+   "counterparty": "Meena"
+  },
+  {
+   "date": "2025-01-19",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 2000,
+   "counterparty": "Rent - Landlord"
+  },
+  {
+   "date": "2025-01-21",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 1200,
+   "counterparty": "Pharmacy"
+  },
+  {
+   "date": "2025-01-25",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 3500,
+   "counterparty": "Pharmacy"
+  },
+  {
+   "date": "2025-01-26",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 200,
+   "counterparty": "Book Store"
+  },
+  {
+   "date": "2025-01-28",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 5000,
+   "counterparty": "Fuel Station"
+  },
+  {
+   "date": "2025-01-28",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 3500,
+   "counterparty": "Book Store"
+  },
+  {
+   "date": "2025-02-03",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 1000,
+   "counterparty": "Divya"
+  },
+  {
+   "date": "2025-02-04",
+   "mode": "ATM",
+   "type": "debit",
+   "amount": 5000,
+   "counterparty": "Other"
+  },
+  {
+   "date": "2025-02-10",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 500,
+   "counterparty": "Divya"
+  },
+  {
+   "date": "2025-02-14",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 500,
+   "counterparty": "Book Store"
+  },
+  {
+   "date": "2025-02-17",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 3500,
+   "counterparty": "Fuel Station"
+  },
+  {
+   "date": "2025-02-26",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 50,
+   "counterparty": "Ola Cabs"
+  },
+  {
+   "date": "2025-03-18",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 120,
+   "counterparty": "Metro Recharge"
+  },
+  {
+   "date": "2025-03-21",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 2500,
+   "counterparty": "Zomato"
+  },
+  {
+   "date": "2025-03-24",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 120,
+   "counterparty": "Anita S"
+  },
+  {
+   "date": "2025-03-26",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 2000,
+   "counterparty": "Rent - Landlord"
+  },
+  {
+   "date": "2025-04-06",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 2000,
+   "counterparty": "Ramesh Kumar"
+  },
+  {
+   "date": "2025-04-06",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 3500,
+   "counterparty": "Zomato"
+  },
+  {
+   "date": "2025-04-09",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 5000,
+   "counterparty": "Divya"
+  },
+  {
+   "date": "2025-04-10",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 350,
+   "counterparty": "Ramesh Kumar"
+  },
+  {
+   "date": "2025-04-10",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 800,
+   "counterparty": "Metro Recharge"
+  },
+  {
+   "date": "2025-04-11",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 350,
+   "counterparty": "Anita S"
+  },
+  {
+   "date": "2025-04-14",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 5000,
+   "counterparty": "Metro Recharge"
+  },
+  {
+   "date": "2025-04-18",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 2500,
+   "counterparty": "Metro Recharge"
+  },
+  {
+   "date": "2025-04-21",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 3500,
+   "counterparty": "Sunil"
+  },
+  {
+   "date": "2025-04-30",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 1000,
+   "counterparty": "Rent - Landlord"
+  },
+  {
+   "date": "2025-04-30",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 1000,
+   "counterparty": "Meena"
+  },
+  {
+   "date": "2025-05-08",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 800,
+   "counterparty": "Sunil"
+  },
+  {
+   "date": "2025-05-09",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 500,
+   "counterparty": "Divya"
+  },
+  {
+   "date": "2025-05-11",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 120,
+   "counterparty": "Book Store"
+  },
+  {
+   "date": "2025-05-17",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 500,
+   "counterparty": "Ramesh Kumar"
+  },
+  {
+   "date": "2025-05-18",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 500,
+   "counterparty": "Zomato"
+  },
+  {
+   "date": "2025-05-30",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 2000,
+   "counterparty": "Ola Cabs"
+  },
+  {
+   "date": "2025-06-08",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 500,
+   "counterparty": "Meena"
+  },
+  {
+   "date": "2025-06-09",
+   "mode": "NEFT",
+   "type": "debit",
+   "amount": 5000,
+   "counterparty": "Other"
+  },
+  {
+   "date": "2025-06-10",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 3500,
+   "counterparty": "Metro Recharge"
+  },
+  {
+   "date": "2025-06-18",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 50,
+   "counterparty": "Ramesh Kumar"
+  },
+  {
+   "date": "2025-06-19",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 120,
+   "counterparty": "Anita S"
+  },
+  {
+   "date": "2025-06-20",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 3500,
+   "counterparty": "Fuel Station"
+  },
+  {
+   "date": "2025-06-21",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 50,
+   "counterparty": "Fuel Station"
+  },
+  {
+   "date": "2025-06-23",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 200,
+   "counterparty": "Book Store"
+  },
+  {
+   "date": "2025-06-24",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 800,
+   "counterparty": "Fresh Mart"
+  },
+  {
+   "date": "2025-06-25",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 2000,
+   "counterparty": "Zomato"
+  },
+  {
+   "date": "2025-06-26",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 3500,
+   "counterparty": "Zomato"
+  },
+  {
+   "date": "2025-06-30",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 500,
+   "counterparty": "Ola Cabs"
+  },
+  {
+   "date": "2025-06-30",
+   "mode": "IMPS",
+   "type": "debit",
+   "amount": 10000,
+   "counterparty": "Other"
+  },
+  {
+   "date": "2025-07-02",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 120,
+   "counterparty": "Metro Recharge"
+  },
+  {
+   "date": "2025-07-02",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 50,
+   "counterparty": "Pharmacy"
+  },
+  {
+   "date": "2025-07-03",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 120,
+   "counterparty": "Rent - Landlord"
+  },
+  {
+   "date": "2025-07-05",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 1000,
+   "counterparty": "Book Store"
+  },
+  {
+   "date": "2025-07-05",
+   "mode": "ATM",
+   "type": "debit",
+   "amount": 10000,
+   "counterparty": "Other"
+  },
+  {
+   "date": "2025-07-09",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 2500,
+   "counterparty": "Sunil"
+  },
+  {
+   "date": "2025-07-12",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 1200,
+   "counterparty": "Book Store"
+  },
+  {
+   "date": "2025-07-15",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 1200,
+   "counterparty": "Metro Recharge"
+  },
+  {
+   "date": "2025-07-18",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 120,
+   "counterparty": "Zomato"
+  },
+  {
+   "date": "2025-07-19",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 2500,
+   "counterparty": "Fuel Station"
+  },
+  {
+   "date": "2025-07-21",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 200,
+   "counterparty": "Ramesh Kumar"
+  },
+  {
+   "date": "2025-07-23",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 1000,
+   "counterparty": "Anita S"
+  },
+  {
+   "date": "2025-07-25",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 2000,
+   "counterparty": "Rent - Landlord"
+  },
+  {
+   "date": "2025-08-04",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 500,
+   "counterparty": "Metro Recharge"
+  },
+  {
+   "date": "2025-08-15",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 120,
+   "counterparty": "Fuel Station"
+  },
+  {
+   "date": "2025-08-18",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 5000,
+   "counterparty": "Fuel Station"
+  },
+  {
+   "date": "2025-08-27",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 350,
+   "counterparty": "Chai Point"
+  },
+  {
+   "date": "2025-08-28",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 500,
+   "counterparty": "Anita S"
+  },
+  {
+   "date": "2025-08-31",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 200,
+   "counterparty": "Metro Recharge"
+  },
+  {
+   "date": "2025-09-05",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 2000,
+   "counterparty": "Ola Cabs"
+  },
+  {
+   "date": "2025-09-05",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 1200,
+   "counterparty": "Sunil"
+  },
+  {
+   "date": "2025-09-15",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 1200,
+   "counterparty": "Sunil"
+  },
+  {
+   "date": "2025-09-16",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 500,
+   "counterparty": "Meena"
+  },
+  {
+   "date": "2025-09-18",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 1200,
+   "counterparty": "Book Store"
+  },
+  {
+   "date": "2025-09-25",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 2000,
+   "counterparty": "Anita S"
+  },
+  {
+   "date": "2025-09-29",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 500,
+   "counterparty": "Ola Cabs"
+  },
+  {
+   "date": "2025-10-01",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 1200,
+   "counterparty": "Chai Point"
+  },
+  {
+   "date": "2025-10-06",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 200,
+   "counterparty": "Rent - Landlord"
+  },
+  {
+   "date": "2025-10-15",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 120,
+   "counterparty": "Meena"
+  },
+  {
+   "date": "2025-10-16",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 500,
+   "counterparty": "Chai Point"
+  },
+  {
+   "date": "2025-10-18",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 2500,
+   "counterparty": "Rent - Landlord"
+  },
+  {
+   "date": "2025-10-23",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 2000,
+   "counterparty": "Rent - Landlord"
+  },
+  {
+   "date": "2025-10-31",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 800,
+   "counterparty": "Ramesh Kumar"
+  },
+  {
+   "date": "2025-10-31",
+   "mode": "ATM",
+   "type": "debit",
+   "amount": 10000,
+   "counterparty": "Other"
+  },
+  {
+   "date": "2025-11-04",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 2000,
+   "counterparty": "Zomato"
+  },
+  {
+   "date": "2025-11-10",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 2000,
+   "counterparty": "Sunil"
+  },
+  {
+   "date": "2025-11-10",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 50,
+   "counterparty": "Rent - Landlord"
+  },
+  {
+   "date": "2025-11-14",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 3500,
+   "counterparty": "Pharmacy"
+  },
+  {
+   "date": "2025-11-21",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 350,
+   "counterparty": "Ramesh Kumar"
+  },
+  {
+   "date": "2025-11-21",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 5000,
+   "counterparty": "Fuel Station"
+  },
+  {
+   "date": "2025-11-24",
+   "mode": "NEFT",
+   "type": "debit",
+   "amount": 10000,
+   "counterparty": "Other"
+  },
+  {
+   "date": "2025-11-25",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 5000,
+   "counterparty": "Ramesh Kumar"
+  },
+  {
+   "date": "2025-11-27",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 5000,
+   "counterparty": "Metro Recharge"
+  },
+  {
+   "date": "2025-11-30",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 2000,
+   "counterparty": "Divya"
+  },
+  {
+   "date": "2025-12-07",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 2500,
+   "counterparty": "Anita S"
+  },
+  {
+   "date": "2025-12-08",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 800,
+   "counterparty": "Anita S"
+  },
+  {
+   "date": "2025-12-10",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 500,
+   "counterparty": "Ramesh Kumar"
+  },
+  {
+   "date": "2025-12-10",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 200,
+   "counterparty": "Ramesh Kumar"
+  },
+  {
+   "date": "2025-12-15",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 2500,
+   "counterparty": "Pharmacy"
+  },
+  {
+   "date": "2025-12-19",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 120,
+   "counterparty": "Chai Point"
+  },
+  {
+   "date": "2025-12-20",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 5000,
+   "counterparty": "Ola Cabs"
+  },
+  {
+   "date": "2025-12-31",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 500,
+   "counterparty": "Zomato"
+  },
+  {
+   "date": "2026-01-01",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 2500,
+   "counterparty": "Fresh Mart"
+  },
+  {
+   "date": "2026-01-03",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 1200,
+   "counterparty": "Rent - Landlord"
+  },
+  {
+   "date": "2026-01-03",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 2000,
+   "counterparty": "Chai Point"
+  },
+  {
+   "date": "2026-01-05",
+   "mode": "NEFT",
+   "type": "debit",
+   "amount": 5000,
+   "counterparty": "Other"
+  },
+  {
+   "date": "2026-01-15",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 350,
+   "counterparty": "Metro Recharge"
+  },
+  {
+   "date": "2026-01-19",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 350,
+   "counterparty": "Sunil"
+  },
+  {
+   "date": "2026-01-23",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 200,
+   "counterparty": "Ramesh Kumar"
+  },
+  {
+   "date": "2026-02-10",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 200,
+   "counterparty": "Fresh Mart"
+  },
+  {
+   "date": "2026-02-13",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 200,
+   "counterparty": "Ramesh Kumar"
+  },
+  {
+   "date": "2026-02-17",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 350,
+   "counterparty": "Meena"
+  },
+  {
+   "date": "2026-02-20",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 2500,
+   "counterparty": "Book Store"
+  },
+  {
+   "date": "2026-02-22",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 500,
+   "counterparty": "Anita S"
+  },
+  {
+   "date": "2026-02-24",
+   "mode": "ATM",
+   "type": "debit",
+   "amount": 2000,
+   "counterparty": "Other"
+  },
+  {
+   "date": "2026-02-28",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 350,
+   "counterparty": "Anita S"
+  },
+  {
+   "date": "2026-03-04",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 1000,
+   "counterparty": "Metro Recharge"
+  },
+  {
+   "date": "2026-03-05",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 500,
+   "counterparty": "Meena"
+  },
+  {
+   "date": "2026-03-06",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 800,
+   "counterparty": "Book Store"
+  },
+  {
+   "date": "2026-03-08",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 200,
+   "counterparty": "Sunil"
+  },
+  {
+   "date": "2026-03-08",
+   "mode": "IMPS",
+   "type": "debit",
+   "amount": 2000,
+   "counterparty": "Other"
+  },
+  {
+   "date": "2026-03-14",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 500,
+   "counterparty": "Divya"
+  },
+  {
+   "date": "2026-03-16",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 2500,
+   "counterparty": "Chai Point"
+  },
+  {
+   "date": "2026-03-18",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 5000,
+   "counterparty": "Chai Point"
+  },
+  {
+   "date": "2026-03-18",
+   "mode": "ATM",
+   "type": "debit",
+   "amount": 5000,
+   "counterparty": "Other"
+  },
+  {
+   "date": "2026-03-21",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 350,
+   "counterparty": "Anita S"
+  },
+  {
+   "date": "2026-03-22",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 2500,
+   "counterparty": "Anita S"
+  },
+  {
+   "date": "2026-03-22",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 500,
+   "counterparty": "Book Store"
+  },
+  {
+   "date": "2026-03-27",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 50,
+   "counterparty": "Fuel Station"
+  },
+  {
+   "date": "2026-03-30",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 350,
+   "counterparty": "Chai Point"
+  },
+  {
+   "date": "2026-04-06",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 5000,
+   "counterparty": "Pharmacy"
+  },
+  {
+   "date": "2026-04-10",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 120,
+   "counterparty": "Anita S"
+  },
+  {
+   "date": "2026-04-16",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 800,
+   "counterparty": "Rent - Landlord"
+  },
+  {
+   "date": "2026-04-16",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 350,
+   "counterparty": "Zomato"
+  },
+  {
+   "date": "2026-04-19",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 3500,
+   "counterparty": "Chai Point"
+  },
+  {
+   "date": "2026-04-20",
+   "mode": "NEFT",
+   "type": "debit",
+   "amount": 5000,
+   "counterparty": "Other"
+  },
+  {
+   "date": "2026-05-04",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 3500,
+   "counterparty": "Fuel Station"
+  },
+  {
+   "date": "2026-05-07",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 200,
+   "counterparty": "Divya"
+  },
+  {
+   "date": "2026-05-10",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 200,
+   "counterparty": "Divya"
+  },
+  {
+   "date": "2026-05-11",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 200,
+   "counterparty": "Divya"
+  },
+  {
+   "date": "2026-05-15",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 350,
+   "counterparty": "Ramesh Kumar"
+  },
+  {
+   "date": "2026-05-20",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 350,
+   "counterparty": "Fuel Station"
+  },
+  {
+   "date": "2026-05-25",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 3500,
+   "counterparty": "Ramesh Kumar"
+  },
+  {
+   "date": "2026-05-27",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 200,
+   "counterparty": "Fresh Mart"
+  },
+  {
+   "date": "2026-05-27",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 120,
+   "counterparty": "Metro Recharge"
+  },
+  {
+   "date": "2026-06-13",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 500,
+   "counterparty": "Fresh Mart"
+  },
+  {
+   "date": "2026-06-16",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 3500,
+   "counterparty": "Pharmacy"
+  },
+  {
+   "date": "2026-06-18",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 350,
+   "counterparty": "Book Store"
+  },
+  {
+   "date": "2026-06-18",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 1000,
+   "counterparty": "Chai Point"
+  },
+  {
+   "date": "2026-06-18",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 5000,
+   "counterparty": "Zomato"
+  },
+  {
+   "date": "2026-06-21",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 1000,
+   "counterparty": "Ramesh Kumar"
+  },
+  {
+   "date": "2026-06-25",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 800,
+   "counterparty": "Fresh Mart"
+  },
+  {
+   "date": "2026-06-25",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 1200,
+   "counterparty": "Zomato"
+  },
+  {
+   "date": "2026-06-29",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 1000,
+   "counterparty": "Chai Point"
+  },
+  {
+   "date": "2026-06-29",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 2500,
+   "counterparty": "Zomato"
+  },
+  {
+   "date": "2026-07-01",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 2500,
+   "counterparty": "Meena"
+  },
+  {
+   "date": "2026-07-01",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 2000,
+   "counterparty": "Divya"
+  },
+  {
+   "date": "2026-07-04",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 800,
+   "counterparty": "Ola Cabs"
+  },
+  {
+   "date": "2026-07-06",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 500,
+   "counterparty": "Book Store"
+  },
+  {
+   "date": "2026-07-09",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 120,
+   "counterparty": "Book Store"
+  },
+  {
+   "date": "2026-07-09",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 1200,
+   "counterparty": "Sunil"
+  },
+  {
+   "date": "2026-07-19",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 2000,
+   "counterparty": "Fuel Station"
+  },
+  {
+   "date": "2026-07-21",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 500,
+   "counterparty": "Divya"
+  },
+  {
+   "date": "2026-07-21",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 1000,
+   "counterparty": "Anita S"
+  },
+  {
+   "date": "2026-07-29",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 800,
+   "counterparty": "Anita S"
+  },
+  {
+   "date": "2026-07-29",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 800,
+   "counterparty": "Book Store"
+  },
+  {
+   "date": "2026-07-30",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 50,
+   "counterparty": "Sunil"
+  },
+  {
+   "date": "2026-08-01",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 350,
+   "counterparty": "Metro Recharge"
+  },
+  {
+   "date": "2026-08-07",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 350,
+   "counterparty": "Fuel Station"
+  },
+  {
+   "date": "2026-08-14",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 1200,
+   "counterparty": "Rent - Landlord"
+  },
+  {
+   "date": "2026-08-21",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 2500,
+   "counterparty": "Metro Recharge"
+  },
+  {
+   "date": "2026-08-22",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 50,
+   "counterparty": "Zomato"
+  },
+  {
+   "date": "2026-08-26",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 2500,
+   "counterparty": "Fresh Mart"
+  },
+  {
+   "date": "2026-08-27",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 2500,
+   "counterparty": "Meena"
+  },
+  {
+   "date": "2026-08-30",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 50,
+   "counterparty": "Pharmacy"
+  },
+  {
+   "date": "2026-08-30",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 5000,
+   "counterparty": "Anita S"
+  },
+  {
+   "date": "2026-08-31",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 5000,
+   "counterparty": "Ramesh Kumar"
+  },
+  {
+   "date": "2026-09-03",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 120,
+   "counterparty": "Chai Point"
+  },
+  {
+   "date": "2026-09-04",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 50,
+   "counterparty": "Metro Recharge"
+  },
+  {
+   "date": "2026-09-06",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 350,
+   "counterparty": "Chai Point"
+  },
+  {
+   "date": "2026-09-15",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 350,
+   "counterparty": "Meena"
+  },
+  {
+   "date": "2026-09-19",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 500,
+   "counterparty": "Divya"
+  },
+  {
+   "date": "2026-09-27",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 350,
+   "counterparty": "Fuel Station"
+  },
+  {
+   "date": "2026-09-27",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 350,
+   "counterparty": "Meena"
+  },
+  {
+   "date": "2026-09-28",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 5000,
+   "counterparty": "Book Store"
+  },
+  {
+   "date": "2026-10-01",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 2000,
+   "counterparty": "Fresh Mart"
+  },
+  {
+   "date": "2026-10-03",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 2000,
+   "counterparty": "Ramesh Kumar"
+  },
+  {
+   "date": "2026-10-08",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 5000,
+   "counterparty": "Fresh Mart"
+  },
+  {
+   "date": "2026-10-09",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 500,
+   "counterparty": "Rent - Landlord"
+  },
+  {
+   "date": "2026-10-12",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 5000,
+   "counterparty": "Anita S"
+  },
+  {
+   "date": "2026-10-14",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 350,
+   "counterparty": "Anita S"
+  },
+  {
+   "date": "2026-10-30",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 2000,
+   "counterparty": "Anita S"
+  },
+  {
+   "date": "2026-11-04",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 1000,
+   "counterparty": "Ola Cabs"
+  },
+  {
+   "date": "2026-11-07",
+   "mode": "IMPS",
+   "type": "debit",
+   "amount": 5000,
+   "counterparty": "Other"
+  },
+  {
+   "date": "2026-11-11",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 350,
+   "counterparty": "Fuel Station"
+  },
+  {
+   "date": "2026-11-13",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 500,
+   "counterparty": "Anita S"
+  },
+  {
+   "date": "2026-11-15",
+   "mode": "UPI",
+   "type": "credit",
+   "amount": 5000,
+   "counterparty": "Book Store"
+  },
+  {
+   "date": "2026-11-18",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 500,
+   "counterparty": "Metro Recharge"
+  },
+  {
+   "date": "2026-11-29",
+   "mode": "UPI",
+   "type": "debit",
+   "amount": 800,
+   "counterparty": "Zomato"
+  }
+ ]
+}

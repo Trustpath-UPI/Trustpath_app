@@ -1,0 +1,2161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrustPath UPI</title>
+<style>
+  :root { --bg:#0a1020; --surface:#151d33; --surface2:#1f2a47; --line:#2b3a5e; --ink:#e8eefc; --muted:#93a0bf;
+          --brand:#2f62e0; --tile:#2f62e0; --accent:#8ab4ff; --allow:#81c995; --warn:#fdd663; --pause:#fcad70; --protect:#f28b82; --err:#f28b82; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background:var(--bg); color:var(--ink); }
+  .app { max-width: 420px; min-height: 100vh; margin: 0 auto; background: var(--bg); padding-bottom: 140px; }
+  .hidden { display: none !important; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .error { color: var(--err); font-size: 14px; min-height: 18px; margin-top: 8px; }
+  button { font-family: inherit; }
+
+  /* Shared pieces */
+  .card { background: var(--surface); border-radius: 14px; padding: 14px; margin: 12px 14px; }
+  .card h3 { margin: 0 0 8px; font-size: 15px; }
+  label { display:block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  input, select, textarea { width:100%; padding: 11px; font-size: 16px; font-family: inherit; border:1px solid var(--line); border-radius: 8px; background: var(--surface2); color: var(--ink); }
+  textarea { resize: vertical; }
+  input[type=checkbox] { width:auto; }
+  button.primary { width:100%; padding: 12px; font-size: 16px; border:0; border-radius: 22px; background: var(--brand); color:#fff; margin-top: 14px; cursor:pointer; }
+  button.secondary { width:100%; padding: 11px; font-size: 15px; border:1px solid var(--line); border-radius: 22px; background: var(--surface2); color:var(--ink); margin-top: 8px; cursor:pointer; }
+  button.link { background:none; border:0; color: #8ab4ff; font-size: 14px; margin-top: 12px; cursor:pointer; padding:0; }
+  .sub-header { display:flex; align-items:center; gap: 12px; padding: 16px 14px; font-size: 18px; font-weight: 600; }
+  .back { background:none; border:0; color: var(--ink); font-size: 22px; cursor: pointer; padding: 0 4px; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; cursor: pointer; }
+  .row:last-child { border-bottom: 0; }
+  .row .sub { color: var(--muted); font-size: 12px; }
+  .pos { color: var(--allow); font-weight: 600; } .neg { font-weight: 600; }
+  .decision { font-weight: 700; font-size: 18px; }
+  .meter { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin: 8px 0 4px; }
+  .meter i { display: block; height: 100%; }
+  .scambtn { display: block; width: calc(100% - 28px); margin: 12px 14px; padding: 12px; border-radius: 12px; border: 1px solid var(--protect); background: #7f1d1d; color: #fff; font-weight: 700; cursor: pointer; }
+  .steps li { margin-bottom: 10px; }
+  .steps a { color: var(--accent); }
+  .Limit, .Family { color: var(--pause); } .Call { color: var(--warn); } .Allow { color: var(--allow); } .Warn { color: var(--warn); } .Pause { color: var(--pause); } .Protect { color: var(--protect); }
+  ul.reasons { padding-left: 18px; margin: 8px 0; font-size: 14px; }
+  .checks { display:grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; font-size: 14px; }
+  .checks label { margin: 0; color: var(--ink); display:flex; gap:6px; align-items:center; }
+  .seg { display:grid; grid-template-columns: 1fr 1fr; background: var(--surface2); border-radius: 22px; padding: 4px; }
+  .seg button { background:none; border:0; color: var(--muted); padding: 8px; border-radius: 18px; cursor:pointer; font-size: 14px; }
+  .seg button.seg-on { background: var(--brand); color:#fff; }
+  .bot-fab { position: fixed; right: max(12px, calc(50% - 198px)); bottom: 78px; z-index: 6; width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--accent); background: var(--surface2); color: var(--accent); display:flex; align-items:center; justify-content:center; box-shadow: 0 4px 14px rgba(0,0,0,.4); cursor:pointer; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path: inset(50%); white-space:nowrap; }
+  dialog.bot { width: min(396px, calc(100vw - 24px)); max-height: 85vh; padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); }
+  dialog.bot::backdrop { background: rgba(0,0,0,.6); }
+  .bot-head { display:flex; align-items:center; gap: 10px; }
+  .bot-head h3 { flex:1; margin:0; font-size: 16px; }
+  .bot-head a { background: #7f1d1d; color:#fff; padding: 5px 10px; border-radius: 14px; font-size: 12px; text-decoration:none; }
+  #chat { position: relative; max-height: 40vh; overflow-y: auto; margin: 8px 0; }
+  .bubble { white-space: pre-line; padding: 8px 12px; border-radius: 12px; margin: 6px 0; font-size: 14px; max-width: 90%; }
+  #chips button { border: 1px solid currentColor; border-radius: 16px; padding: 7px 12px; margin: 4px 6px 4px 0; }
+  .bubble.you { background: var(--surface2); margin-left: auto; }
+  .bubble.bot { background: #1c2f5c; }
+  .helpline { position: fixed; top: 10px; right: 10px; z-index: 10; background: #7f1d1d; color: #fff; padding: 6px 12px; border-radius: 16px; font-size: 12px; text-decoration: none; }
+
+  /* Home */
+  .topbar { display:flex; align-items:center; gap: 10px; padding: 14px; padding-top: 44px; }
+  .search { flex:1; position: relative; }
+  .search input { border-radius: 26px; padding: 13px 14px 13px 42px; background: var(--surface); border: 0; }
+  .search .ico { position:absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 18px; pointer-events:none; }
+  .avatar { width: 42px; height: 42px; border-radius: 50%; border:0; background: #2f62e0; color:#fff; font-size: 17px; font-weight: 600; cursor:pointer; flex-shrink:0; }
+  .results { margin: -6px 14px 10px; background: var(--surface); border-radius: 14px; overflow:hidden; }
+  .result { display:block; width:100%; text-align:left; background:none; border:0; border-bottom: 1px solid var(--line); color: var(--ink); padding: 12px 14px; font-size: 15px; cursor:pointer; }
+  .result small { display:block; color: var(--muted); font-size: 12px; }
+  .result:last-child { border-bottom: 0; }
+  .pad { padding: 12px 14px; }
+  .banner { margin: 0 14px; border-radius: 16px; padding: 18px; background: linear-gradient(135deg, #0b2a5e, #163f86); display:flex; justify-content:space-between; align-items:center; }
+  .banner .b-title { font-size: 20px; font-weight: 600; line-height: 1.3; }
+  .banner .b-sub { font-size: 13px; color: #c9d7f2; margin-top: 6px; }
+  .banner .b-btn { margin-top: 10px; background:none; border:0; color:#8ab4ff; font-size: 15px; cursor:pointer; padding:0; }
+  .banner .b-art { font-size: 56px; margin-left: 10px; }
+  .tiles { display:grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 18px 14px 6px; }
+  .tile { background:none; border:0; color: var(--ink); font-size: 12.5px; text-align:center; cursor:pointer; padding:0; display:flex; flex-direction:column; align-items:center; gap: 8px; }
+  .tile .t-ico { width:100%; height: 74px; display:flex; align-items:center; justify-content:center; border-radius: 16px; background: var(--tile); color:#fff; font-size: 26px; }
+  .tile .t-lbl { line-height: 1.25; }
+  .chips { display:flex; gap: 10px; padding: 12px 14px; overflow-x: auto; }
+  .chip { flex-shrink:0; display:flex; align-items:center; gap: 10px; background:none; border: 1px solid var(--line); border-radius: 26px; padding: 8px 16px 8px 8px; color: var(--ink); cursor:pointer; text-align:left; }
+  .chip .c-ico { width: 36px; height: 36px; border-radius: 50%; background: var(--surface2); display:flex; align-items:center; justify-content:center; font-size: 16px; }
+  .chip small { display:block; color: var(--muted); font-size: 12px; }
+  .chip b { font-weight: 500; font-size: 14px; }
+  .section-title { font-size: 20px; font-weight: 500; margin: 24px 14px 12px; }
+  .title-row { display:flex; justify-content:space-between; align-items:baseline; margin: 24px 14px 12px; }
+  .title-row .section-title { margin: 0; }
+  .alink { background:none; border:0; color:#8ab4ff; font-size: 14px; cursor:pointer; padding:0; white-space:nowrap; }
+  .grid4 { display:grid; grid-template-columns: repeat(4, 1fr); gap: 18px 8px; padding: 0 14px; }
+  .gi { background:none; border:0; color: var(--ink); font-size: 12.5px; text-align:center; cursor:pointer; padding:0; display:flex; flex-direction:column; align-items:center; gap: 8px; }
+  .gi .gc { position:relative; width: 56px; height: 56px; border-radius: 50%; background: var(--surface2); display:flex; align-items:center; justify-content:center; font-size: 22px; }
+  .gi .gc.rew { background:#3a3220; } .gi .gc.off { background:#352a4a; } .gi .gc.ref { background:#1f2f4d; } .gi .gc.pkt { background:#3a2a16; }
+  .gi .dot { position:absolute; top: 0; right: 0; width: 12px; height: 12px; border-radius: 50%; background:#8ab4ff; }
+  .gi .gl { line-height: 1.25; }
+  .link-row { display:flex; align-items:center; gap: 16px; width: calc(100% - 28px); margin: 0 14px; padding: 16px 4px; background:none; border:0; border-bottom: 1px solid var(--line); color: var(--ink); font-size: 17px; text-align:left; cursor:pointer; }
+  .link-row .li { width: 28px; text-align:center; font-size: 20px; }
+  .link-row .lt { flex:1; }
+  .link-row .ch { color: var(--muted); }
+  .acct { display:flex; align-items:center; gap: 14px; padding: 8px 0; }
+  .acct-main { flex:1; min-width: 0; }
+  .acct .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .blogo { width: 48px; height: 48px; border-radius: 50%; background:#fff; color:#0b57d0; display:flex; align-items:center; justify-content:center; font-weight:700; font-size: 20px; flex-shrink:0; }
+  .two { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 14px; }
+  .offer { background: var(--surface); border-radius: 16px; padding: 16px; display:flex; flex-direction:column; align-items:flex-start; gap: 6px; text-align:left; border:0; color: var(--ink); cursor:pointer; font-size: 14px; }
+  .offer .oi { width: 44px; height: 44px; border-radius: 50%; background: var(--surface2); display:flex; align-items:center; justify-content:center; font-size: 20px; }
+  .offer b { font-weight: 500; font-size: 17px; }
+  .offer .osub { color: var(--muted); }
+  .offer .olink { color:#8ab4ff; margin-top: auto; padding-top: 10px; }
+  .badge { background:#1e3a7a; color:#bfd3ff; font-size: 12px; padding: 2px 10px; border-radius: 10px; margin-left:auto; }
+  .big { font-size: 44px; font-weight: 600; margin: 4px 0; }
+  .cav.sm { width: 44px; height: 44px; display:flex; align-items:center; justify-content:center; border-radius:50%; color:#fff; font-size: 18px; flex-shrink:0; }
+  .row .who { display:flex; align-items:center; gap: 12px; min-width: 0; }
+  .row.plain { cursor: default; }
+
+  /* News and community reports */
+  .filters { display:flex; flex-wrap:wrap; gap: 8px; padding: 4px 14px 12px; }
+  .pill { flex-shrink:0; background: var(--surface); border:1px solid var(--line); color: var(--ink); border-radius: 18px; padding: 7px 14px; font-size: 13px; cursor:pointer; }
+  .pill.on { background:#1e3a7a; border-color:#1e3a7a; }
+  .ncard { background: var(--surface); border-radius: 16px; padding: 16px; margin: 0 14px 12px; }
+  .ncard h3 { margin: 8px 0 6px; font-size: 17px; font-weight: 500; line-height: 1.3; }
+  .ncard p { margin: 0; color: #c4c7c5; font-size: 14px; line-height: 1.5; }
+  .nmeta { display:flex; flex-wrap:wrap; align-items:center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .ntag { padding: 2px 10px; border-radius: 10px; font-weight: 500; }
+  .ntag.fraud { background:#4a2320; color:#f9b4ac; } .ntag.upi { background:#1e3a7a; color:#bfd3ff; }
+  .ntag.bank { background:#1f3a2a; color:#a8dab5; } .ntag.community { background:#3a2a4a; color:#d7aefb; }
+  .nnew { background:#1e3a7a; color:#bfd3ff; padding: 2px 8px; border-radius: 10px; }
+  .ntip { margin-top: 10px; background: var(--surface2); border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.45; }
+  .nfoot { display:flex; justify-content:space-between; align-items:center; gap: 10px; margin-top: 12px; font-size: 12px; color: var(--muted); }
+  .nfoot a { color:#8ab4ff; text-decoration:none; font-size: 14px; white-space:nowrap; }
+  .nfoot .verified { color:#81c995; }
+  .card.cta { display:flex; flex-direction:column; gap: 8px; }
+  .status { display:inline-block; padding: 2px 10px; border-radius: 10px; font-size: 12px; }
+  .status.pending { background:#3a3220; color:#fdd663; } .status.approved { background:#1f3a2a; color:#81c995; } .status.rejected { background:#4a2320; color:#f28b82; }
+  .check { display:flex; gap: 8px; align-items:flex-start; color: var(--ink); font-size: 13px; margin-top: 14px; }
+  .check input { margin-top: 2px; }
+  .contacts { display:grid; grid-template-columns: repeat(4, 1fr); gap: 12px 8px; padding: 0 14px; }
+  .contact { background:none; border:0; color: var(--ink); text-align:center; font-size: 12.5px; cursor:pointer; padding:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; }
+  .contact .cav { display:flex; align-items:center; justify-content:center; width: 72px; height: 72px; margin: 0 auto 6px; border-radius: 50%; color:#fff; font-size: 26px; }
+  .stars { letter-spacing:1px; font-size:13px; white-space:nowrap; }
+  .r5,.r4 { color:#34a853; } .r3 { color:#f2b600; } .r2,.r1 { color:#ea4335; } .r0 { color: var(--muted); }
+  .pcard { border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-top:10px; font-size:13.5px; }
+  .pcard .ptop { display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:600; }
+  .pcard ul { list-style:none; margin:8px 0 0; padding:0; } .pcard li { margin:3px 0; }
+  .pcard .good::before { content:"✓ "; color:#34a853; } .pcard .badr::before { content:"✗ "; color:#ea4335; } .pcard .neu::before { content:"• "; color:var(--muted); }
+  .contact .cname { display:block; line-height: 1.25; word-break: break-word; }
+
+  /* TrustPath home */
+  .brandbar { display:flex; align-items:center; gap: 10px; padding: 44px 14px 6px; }
+  .brandbar .logo { width: 34px; height: 34px; flex-shrink:0; }
+  .brandbar .wm { font-size: 19px; font-weight: 700; letter-spacing: .2px; }
+  .brandbar .wm span { color: var(--accent); }
+  .brandbar .sp { flex:1; }
+  .topbar { padding-top: 10px; }
+  .search input { border-radius: 14px; border: 1px solid var(--line); }
+  .avatar { background: var(--surface2); border: 2px solid var(--accent); color: var(--accent); width: 38px; height: 38px; font-size: 15px; }
+  .hero { margin: 4px 14px 0; border-radius: 22px; padding: 18px; position: relative; overflow: hidden;
+          background: radial-gradient(circle at 100% 0%, #3b82f655 0, transparent 55%), linear-gradient(160deg, #162a56, #101a30 70%);
+          border: 1px solid #2c4a86; }
+  .hero-top { display:flex; justify-content:space-between; align-items:center; font-size: 14px; color: #c7d7f5; }
+  .hero-top .safe { font-size: 12px; background:#172a52; color: var(--accent); padding: 3px 10px; border-radius: 12px; }
+  .hero-bal { display:block; background:none; border:0; color: var(--ink); text-align:left; padding:0; margin: 14px 0 4px; cursor:pointer; }
+  .hero-bal small { display:block; color: #9db4e0; font-size: 12px; }
+  .bal-row { display:flex; align-items:center; gap: 12px; }
+  #eye { display:flex; color: var(--accent); }
+  .hero-bal b { font-size: 30px; font-weight: 700; letter-spacing: .3px; }
+  .trail { display:grid; grid-template-columns: repeat(3,1fr); margin: 16px 0 12px; position: relative; text-align:center; font-size: 12px; color:#c7d7f5; }
+  .trail::before { content:""; position:absolute; top: 9px; left: 16%; right: 16%; border-top: 2px dashed #4666b0; }
+  .trail span { position:relative; display:flex; flex-direction:column; align-items:center; gap: 6px; }
+  .trail i { width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color:#0a1a45; font-style:normal; font-size: 11px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .hero-foot { display:flex; justify-content:space-between; align-items:center; font-size: 13px; color:#c7d7f5; }
+  .actions { display:grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin: 14px 14px 0; background: var(--surface); border-radius: 18px; padding: 12px 6px; }
+  .actions .tile .t-ico { height: 48px; width: 48px; border-radius: 14px; background: var(--surface2); border: 1px solid var(--line); color: var(--accent); font-size: 21px; }
+  .section-title { font-size: 13px; font-weight: 600; letter-spacing: .8px; text-transform: uppercase; color: var(--muted); display:flex; align-items:center; gap: 8px; }
+  .section-title::before { content:""; width: 14px; height: 3px; border-radius: 2px; background: var(--accent); }
+  .gi .gc { border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
+  .contact .cav { width: 60px; height: 60px; font-size: 22px; border: 3px solid var(--line); }
+  .contact .cav.ring5, .contact .cav.ring4 { border-color:#34d399; } .contact .cav.ring3 { border-color:#f2b600; }
+  .contact .cav.ring2, .contact .cav.ring1 { border-color:#f87171; }
+  .link-row { border-radius: 0; }
+  .blocked { position:fixed; inset:0; z-index:100; background: var(--bg); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding: 28px; gap: 10px; }
+  .blocked.hidden { display:none; }
+  .blocked .b-ico { font-size: 56px; } .blocked h1 { margin: 0; color: #f87171; } .blocked p { max-width: 340px; line-height: 1.5; margin: 6px 0; }
+  .demo-link { margin-top: 24px; font-size: 12px; color: var(--muted); background:none; border:0; text-decoration: underline; cursor:pointer; }
+  .fab { position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%); background: var(--brand); color:#fff; border:0; border-radius: 26px; padding: 13px 26px; font-size: 16px; box-shadow: 0 4px 14px rgba(0,0,0,.4); cursor:pointer; z-index: 5; }
+  nav.bottom { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 420px; background: var(--surface); border-top:1px solid var(--line); display:grid; grid-template-columns: repeat(4,1fr); }
+  nav.bottom button { background:none; border:0; padding: 10px 0 12px; font-size: 13px; color: var(--muted); cursor:pointer; }
+  nav.bottom button .ico { display:inline-block; font-size: 20px; padding: 4px 22px; border-radius: 16px; margin-bottom: 2px; }
+  nav.bottom button.active { color: var(--ink); font-weight: 600; }
+  nav.bottom button.active .ico { background: #1e3a7a; }
+  .toast { position: fixed; bottom: 150px; left: 50%; transform: translateX(-50%); background: #e8eaed; color:#121212; padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 9; max-width: 360px; text-align:center; }
+  video { width: 100%; border-radius: 12px; background: #000; }
+
+  /* Login */
+  .login { min-height: 100vh; display:flex; flex-direction:column; justify-content:center; padding: 24px 24px 90px; max-width: 420px; margin: 0 auto; }
+  .login h1 { color: #8ab4ff; margin: 0 0 4px; font-size: 26px; }
+  .login .tag { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+  .lstep { background: var(--surface); border-radius: 16px; padding: 20px; }
+  .lstep h2 { font-size: 18px; margin: 0 0 6px; }
+  .face-frame { width: 220px; height: 220px; margin: 14px auto 8px; border-radius: 50%; overflow: hidden; border: 3px solid var(--brand); background: #000; }
+  .face-frame video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+  .face-msg { text-align: center; min-height: 44px; font-size: 16px; font-weight: 600; }
+  .face-banner { background:#4a3a0a; color:#ffe7a3; padding: 10px 14px; font-size: 14px; text-align:center; }
+  .sms { background:#1c2f5c; border-radius: 12px; padding: 12px; margin: 12px 0; font-size: 14px; }
+  .sms .from { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .fp { text-align:center; margin-top: 16px; }
+  .fp button { width: 84px; height: 84px; border-radius: 50%; border: 2px solid #8ab4ff; background: var(--surface2); color: var(--ink); font-size: 34px; cursor:pointer; }
+  .dl-head { background: #0b5cad; color:#fff; margin: -20px -20px 14px; padding: 12px 16px; border-radius: 16px 16px 0 0; font-weight: 600; }
+  .dl-head small { display:block; font-weight: 400; opacity: .85; font-size: 11px; }
+  .dl-note { font-size: 11px; color: var(--muted); margin-top: 10px; }
+  .record { background: var(--surface2); border-radius: 10px; padding: 10px 12px; margin: 10px 0; font-size: 14px; line-height: 1.7; }
+</style>
+</head>
+<body>
+
+<a class="helpline" href="tel:1930"><span data-i18n="helpline">Call 1930</span></a>
+
+<!-- Login -->
+<section id="blocked" class="blocked hidden" role="alert">
+  <div class="b-ico">⛔</div>
+  <h1>You cannot use this app</h1>
+  <p id="blocked-msg">This phone's bootloader is unlocked or has been changed, so it cannot be trusted. For your safety you cannot use TrustPath UPI on it.</p>
+  <p class="muted">Restore the phone's original software and lock the bootloader, then open the app again.</p>
+  <button class="secondary" id="demo-clean">Demo: pretend this phone is fine</button>
+</section>
+
+<section id="view-login" class="login hidden">
+  <h1>TrustPath UPI</h1>
+  <div class="tag">Pay safely. Every payment is checked before money moves.</div>
+
+  <div class="lstep" id="lv-phone">
+    <h2>Log in</h2>
+    <form id="form-phone">
+      <label for="phone">Registered mobile number</label>
+      <input id="phone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number">
+      <button class="primary" type="submit" data-i18n="continue">Continue</button>
+      <div class="error" id="err-phone"></div>
+    </form>
+    <div class="muted" style="margin-top:14px">
+      Demo numbers: 9000000001 (returning user, PIN 1234) and 9000000002 (first-time user, sets up with DigiLocker).
+    </div>
+  </div>
+
+  <div class="lstep hidden" id="lv-pin">
+    <h2 id="pin-name">Welcome back</h2>
+    <form id="form-pin">
+      <label for="pin">Enter your UPI PIN</label>
+      <input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password">
+      <button class="primary" type="submit" data-i18n="login_pin">Log in with PIN</button>
+      <div class="error" id="err-pin"></div>
+    </form>
+    <div class="fp">
+      <div class="muted">or use your fingerprint</div>
+      <button type="button" id="btn-fingerprint" aria-label="Use fingerprint">☝</button>
+      <div class="muted" id="fp-status" style="min-height:16px"></div>
+    </div>
+    <button class="link" id="btn-forgot">Forgot PIN?</button><br>
+    <button class="link" data-back="phone">Not you? Change number</button>
+  </div>
+
+  <div class="lstep hidden" id="lv-otp">
+    <h2>Verify your SIM</h2>
+    <div class="muted">We sent a 6-digit code by SMS to <span id="otp-phone"></span>.</div>
+    <div class="sms"><div class="from">SMS · TRUSTPATH</div><span id="sms-text"></span></div>
+    <form id="form-otp">
+      <label for="otp">Enter the code</label>
+      <input id="otp" inputmode="numeric" maxlength="6">
+      <button class="primary" type="submit">Verify</button>
+      <div class="error" id="err-otp"></div>
+    </form>
+    <button class="link" data-back="phone">Change number</button>
+  </div>
+
+  <div class="lstep hidden" id="lv-dl">
+    <div class="dl-head">DigiLocker<small>Demo version for presentation. Not the real service.</small></div>
+    <div id="dl-signin">
+      <h2>Sign in to DigiLocker</h2>
+      <form id="form-dl">
+        <label for="dl-id">DigiLocker ID</label>
+        <input id="dl-id" placeholder="e.g. demo-newuser">
+        <label for="dl-password">Password</label>
+        <input id="dl-password" type="password" placeholder="digilocker">
+        <button class="primary" type="submit">Sign in</button>
+        <div class="error" id="err-dl"></div>
+      </form>
+    </div>
+    <div id="dl-consent" class="hidden">
+      <h2>Share your details with TrustPath UPI?</h2>
+      <div class="record">
+        <div>Name: <strong id="dl-name"></strong></div>
+        <div>Date of birth: <span id="dl-dob"></span></div>
+        <div>Mobile number: <span id="dl-mobile"></span></div>
+        <div>Address: <span id="dl-address"></span></div>
+      </div>
+      <button class="primary" id="btn-allow">Allow</button>
+    </div>
+    <div class="dl-note">Your mobile number must match the SIM you verified.</div>
+  </div>
+
+  <div class="lstep hidden" id="lv-bank">
+    <h2>Link your bank account</h2>
+    <form id="form-bank">
+      <label for="bank">Bank</label>
+      <select id="bank"><option>Demo Bank</option><option>Sample Bank</option><option>Example Bank</option></select>
+      <label>Do you already use UPI in another app?</label>
+      <div class="seg"><button type="button" id="upi-no" class="seg-on">No, first time</button><button type="button" id="upi-yes">Yes, I do</button></div>
+      <div class="muted" id="bank-help" style="margin-top:10px"></div>
+      <label for="bankpin" id="bankpin-label">Create your UPI PIN (4 to 6 digits)</label>
+      <input id="bankpin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">
+      <div id="confirm-box"><label for="bankpin2">Confirm PIN</label>
+        <input id="bankpin2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
+      <label class="check hidden" id="share-box"><input type="checkbox" id="share-history"> <span>I want to share my past UPI transactions to raise my rating (you approve on the next screen).</span></label>
+      <div class="muted" style="margin-top:10px">Demo note: in real UPI the PIN is typed on the bank's secure screen and checked by the bank. TrustPath never sees it.</div>
+      <button class="primary" type="submit">Finish setup</button>
+      <div class="error" id="err-bank"></div>
+    </form>
+  </div>
+
+  <div class="lstep hidden" id="lv-face">
+    <h2 data-i18n="face_title">Face check</h2>
+    <div class="muted" data-i18n="face_consent">Your face is compared with the Aadhaar or PAN photo in your DigiLocker. The camera pictures are deleted after the check.</div>
+    <div class="face-frame"><video id="face-video" autoplay playsinline muted aria-label="Camera preview"></video></div>
+    <div id="face-msg" class="face-msg" role="status" aria-live="polite"></div>
+    <button class="primary" type="button" id="face-start" data-i18n="face_start">Start camera</button>
+    <button class="link" type="button" id="face-cancel" data-i18n="face_cancel">Cancel</button>
+  </div>
+
+  <div class="lstep hidden" id="lv-setpin">
+    <h2>Reset your UPI PIN</h2>
+    <div class="muted">Pick a new UPI PIN. You will use it, or your fingerprint, to log in.</div>
+    <form id="form-setpin">
+      <label for="newpin">New PIN (4 to 6 digits)</label>
+      <input id="newpin" type="password" inputmode="numeric" maxlength="6">
+      <label for="confirmpin">Confirm PIN</label>
+      <input id="confirmpin" type="password" inputmode="numeric" maxlength="6">
+      <button class="primary" type="submit">Save new PIN</button>
+      <div class="error" id="err-setpin"></div>
+    </form>
+  </div>
+  <button class="demo-link" id="demo-tamper">Demo: pretend this phone has an unlocked bootloader</button>
+</section>
+
+<!-- Logged in app -->
+<div id="app" class="app hidden">
+  <div id="face-banner" class="face-banner hidden" role="status" data-i18n="face_banner">Your face check is waiting for a TrustPath reviewer. Payments and security changes are off until then.</div>
+
+  <!-- Home -->
+  <section id="view-home">
+    <div class="brandbar">
+      <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 6 8v10c0 9 6 16 14 19 8-3 14-10 14-19V8z" fill="#2f62e0" stroke="#8ab4ff" stroke-width="2"/><path d="M12 27c4 0 4-7 8-7s4-6 8-6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="27" r="2.2" fill="#fff"/><circle cx="28" cy="14" r="2.2" fill="#fff"/></svg>
+      <span class="wm">Trust<span>Path</span></span>
+      <span class="sp"></span>
+    </div>
+    <div class="topbar">
+      <div class="search">
+        <span class="ico">⌕</span>
+        <input id="search" data-i18n-ph="search" placeholder="Pay by name or phone number" autocomplete="off">
+      </div>
+      <button class="avatar" data-go="profile" id="avatar" aria-label="Your profile"></button>
+    </div>
+    <div id="search-results" class="results hidden"></div>
+
+    <div class="hero">
+      <div class="hero-top"><span>Hi, <b id="hello"></b></span><span class="safe">● <span data-i18n="banner_title">Check before you pay</span></span></div>
+      <button class="hero-bal" id="chip-balance">
+        <small data-i18n="chip_balance">Bank balance</small><span class="bal-row"><b id="chip-balance-text">₹ xx,xxxx.xx</b><span id="eye"></span></span>
+      </button>
+      <div class="trail"><span><i>1</i>Check payee</span><span><i>2</i>Read rating</span><span><i>3</i>Pay safely</span></div>
+      <div class="hero-foot"><span>Your trust rating <span id="hero-stars"></span></span><button class="alink" data-go="scam"><span data-i18n="know_more">Know more →</span></button></div>
+    </div>
+
+    <button class="scambtn" data-go="help" data-i18n="scammed">I think I was scammed</button>
+
+    <div class="tiles actions">
+      <button class="tile" data-go="scan"><span class="t-ico">▦</span><span class="t-lbl" data-i18n="tile_scan">Scan any QR code</span></button>
+      <button class="tile" data-go="send"><span class="t-ico">₹</span><span class="t-lbl" data-i18n="tile_pay">Pay anyone</span></button>
+      <button class="tile" id="tile-request"><span class="t-ico">⇄</span><span class="t-lbl">Request money</span></button>
+      <button class="tile" data-pay="mobile@mockbank"><span class="t-ico">📱</span><span class="t-lbl" data-i18n="tile_recharge">Mobile recharge</span></button>
+    </div>
+
+    <div class="card hidden" id="home-trusted">
+      <b>Add a trusted person to start paying</b>
+      <div class="muted" style="margin:4px 0 8px">Everyone above 60 needs one family member or friend, preferably under 50, who can be called to check risky payments.</div>
+      <button class="primary" data-trusted style="margin-top:0">Add now</button>
+    </div>
+    <div class="card hidden" id="req-card">
+      <h3 data-i18n="requests">Payment requests</h3>
+      <div id="req-list"></div>
+    </div>
+
+    <h3 class="section-title" data-i18n="send_money">Send money</h3>
+    <div class="contacts" id="contacts"></div>
+
+    <h3 class="section-title">Recharge &amp; pay bills</h3>
+    <div class="grid4">
+      <button class="gi" data-pay="mobile@mockbank"><span class="gc">📱</span><span class="gl">Mobile recharge</span></button>
+      <button class="gi" data-pay="dth@mockbank"><span class="gc">📺</span><span class="gl">DTH / Cable TV</span></button>
+      <button class="gi" data-pay="electricity@mockbank"><span class="gc">💡</span><span class="gl">Electricity</span></button>
+      <button class="gi" data-pay="fastag@mockbank"><span class="gc">🚗</span><span class="gl">FASTag recharge</span></button>
+      <button class="gi" data-pay="postpaid@mockbank"><span class="gc">📲</span><span class="gl">Postpaid mobile</span></button>
+      <button class="gi" data-pay="broadband@mockbank"><span class="gc">📡</span><span class="gl">Broadband / Landline</span></button>
+      <button class="gi" data-pay="appstore@mockbank"><span class="gc">▶</span><span class="gl">App store recharge</span></button>
+      <button class="gi" data-pay="creditcard@mockbank"><span class="gc">💳</span><span class="gl">Credit cards</span></button>
+    </div>
+
+    <h3 class="section-title">Credit cards &amp; loans</h3>
+    <div class="grid4">
+      <button class="gi" data-info="cibil"><span class="gc">⏲</span><span class="gl">CIBIL score</span></button>
+      <button class="gi" data-info="loan"><span class="gc">💰</span><span class="gl">Personal loan</span></button>
+      <button class="gi" data-info="card"><span class="gc">💳</span><span class="gl">UPI credit card</span></button>
+      <button class="gi" data-info="gold"><span class="gc">🪙</span><span class="gl">Gold loan</span></button>
+    </div>
+
+    <h3 class="section-title">Offers &amp; rewards</h3>
+    <div class="grid4">
+      <button class="gi" data-go="profile"><span class="gc rew">🏆<i class="dot"></i></span><span class="gl">Rewards</span></button>
+      <button class="gi" data-info="offers"><span class="gc off">％</span><span class="gl">Offers</span></button>
+      <button class="gi" data-info="referrals"><span class="gc ref">✉</span><span class="gl">Referrals</span></button>
+      <button class="gi" data-info="pocket"><span class="gc pkt">🤝</span><span class="gl">Pocket money</span></button>
+    </div>
+
+    <h3 class="section-title">Manage your money</h3>
+    <button class="link-row" data-go="history"><span class="li">⟲</span><span class="lt">See transaction history</span><span class="ch">›</span></button>
+    <button class="link-row" data-go="money"><span class="li">🏦</span><span class="lt">Check bank balance</span><span class="ch">›</span></button>
+
+    <div class="card" style="margin-top:24px">
+      <h3 data-i18n="alerts">Alerts</h3>
+      <div id="alerts"></div>
+    </div>
+  </section>
+
+  <!-- Money -->
+  <section id="view-money" class="hidden">
+    <div class="sub-header" style="padding-top:44px">Money</div>
+    <div class="card" id="money-accounts"></div>
+    <div class="card">
+      <button class="secondary" id="add-bank-btn" style="margin-top:0">+ Add bank account</button>
+      <form id="form-addbank" class="hidden">
+        <label for="addbank">Bank</label>
+        <select id="addbank"></select>
+        <label for="addbank-pin">Your UPI PIN</label>
+        <input id="addbank-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+        <div class="muted" style="margin-top:6px">The PIN is asked every time a bank account is added.</div>
+        <button class="primary" type="submit">Link account</button>
+        <div class="error" id="err-addbank"></div>
+      </form>
+    </div>
+    <div class="card">
+      <div class="acct">
+        <span class="blogo" style="background:var(--surface2);color:var(--ink)">⏲</span>
+        <div class="acct-main"><div>CIBIL score</div><div class="sub">Check for free, instantly</div></div>
+        <button class="alink" data-info="cibil">Check</button>
+      </div>
+    </div>
+
+    <h3 class="section-title">Credit for you</h3>
+    <div class="two">
+      <button class="offer" data-info="card">
+        <span style="display:flex;width:100%;align-items:center"><span class="oi">💳</span><span class="badge">New</span></span>
+        <b>UPI credit card</b><span class="osub">Credit card made simple</span>
+        <span class="olink">Check details</span>
+      </button>
+      <button class="offer" data-info="loan">
+        <span class="oi">💰</span>
+        <b>Personal loan</b><span class="osub">Check your eligibility</span>
+        <span class="olink">Check details</span>
+      </button>
+    </div>
+
+    <div class="title-row">
+      <h3 class="section-title">Transaction history</h3>
+      <button class="alink" data-go="history">See all ›</button>
+    </div>
+    <div class="card"><div id="money-history"></div></div>
+  </section>
+
+  <!-- Info page for loans, rewards, offers and similar demo screens -->
+  <section id="view-info" class="hidden">
+    <div class="sub-header"><button class="back" data-go="home" aria-label="Back">←</button><span id="info-title"></span></div>
+    <div class="card">
+      <div class="muted" id="info-sub"></div>
+      <div class="big hidden" id="info-big"></div>
+      <div id="info-body"></div>
+      <button class="primary hidden" id="info-action"></button>
+    </div>
+  </section>
+
+  <!-- Send money or request money -->
+  <section id="view-send" class="hidden">
+    <div class="sub-header"><button class="back" data-go="home" aria-label="Back">←</button><span data-i18n="send_money">Send money</span></div>
+    <div class="card">
+      <div class="seg">
+        <button id="mode-pay" class="seg-on" data-i18n="mode_pay">Pay</button>
+        <button id="mode-req" data-i18n="mode_request">Request</button>
+      </div>
+
+      <label for="vpa">UPI ID</label>
+      <input id="vpa" list="payees" placeholder="name@bank" autocomplete="off">
+      <datalist id="payees"></datalist>
+      <div id="payee-card" class="pcard hidden"></div>
+
+      <div id="ref-box" class="hidden">
+        <label for="ref">Consumer or mobile number</label>
+        <input id="ref" placeholder="e.g. 9000000001 or your consumer number" autocomplete="off">
+      </div>
+
+      <div id="account-box">
+        <label for="account" data-i18n="from_account">From account</label>
+        <select id="account"></select>
+      </div>
+
+      <label for="amount" data-i18n="amount">Amount (₹)</label>
+      <input id="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="0">
+
+      <button class="primary" id="pay" data-i18n="pay">Pay</button>
+      <button class="secondary" id="save-contact" data-i18n="save_contact">Save as contact</button>
+      <div id="pay-error" class="error"></div>
+    </div>
+
+    <div class="card hidden" id="result">
+      <div class="decision" id="decision"></div>
+      <div id="message" style="margin-top:6px"></div>
+      <div class="meter hidden" id="meter"><i></i></div>
+      <div class="muted" id="score"></div>
+      <ul class="reasons" id="reasons"></ul>
+      <button class="secondary hidden" id="confirm" data-i18n="continue_anyway">Continue anyway</button>
+      <button class="secondary hidden" id="report" data-i18n="report_payee">Report this payee as a scam</button>
+      <button class="secondary hidden" id="result-help" data-go="help" data-i18n="pressured">Someone is pressuring me or I already lost money</button>
+    </div>
+  </section>
+
+  <!-- Scan QR -->
+  <section id="view-scan" class="hidden">
+    <div class="sub-header"><button class="back" data-go="home" aria-label="Back">←</button><span data-i18n="tile_scan">Scan QR</span></div>
+    <div class="card">
+      <video id="cam" playsinline muted class="hidden"></video>
+      <button class="primary" id="cam-start">Open camera</button>
+      <label for="qr-text">Or paste the UPI code (upi://pay?...)</label>
+      <input id="qr-text" placeholder="upi://pay?pa=name@bank&pn=Name&am=100">
+      <button class="secondary" id="qr-use" data-i18n="scan_use">Use this code</button>
+      <div class="error" id="err-scan"></div>
+    </div>
+  </section>
+
+  <!-- Receipt -->
+  <section id="view-receipt" class="hidden">
+    <div class="sub-header"><button class="back" data-go="history" aria-label="Back">←</button>Receipt</div>
+    <div class="card" id="receipt"></div>
+  </section>
+
+  <!-- Transaction history -->
+  <section id="view-history" class="hidden">
+    <div class="sub-header"><button class="back" data-go="home" aria-label="Back">←</button><span data-i18n="chip_txn">Transactions</span></div>
+    <div class="card"><div id="history-list"></div></div>
+  </section>
+
+  <!-- News -->
+  <section id="view-news" class="hidden">
+    <div class="sub-header" style="padding-top:44px"><span data-i18n="nav_news">News</span></div>
+    <div class="filters" id="news-filters">
+      <button class="pill on" data-f="all">All</button>
+      <button class="pill" data-f="fraud">Fraud alerts</button>
+      <button class="pill" data-f="upi">UPI</button>
+      <button class="pill" data-f="bank">Banking &amp; finance</button>
+      <button class="pill" data-f="community">Community</button>
+    </div>
+    <div class="card cta">
+      <b>Been scammed, or seen someone who was?</b>
+      <span class="muted">Share your story with proof. TrustPath verifies it, publishes it without your name, and gives you points.</span>
+      <button class="primary" data-go="report" style="margin-top:6px">Share your story</button>
+      <button class="secondary" data-bot>Ask about a scam</button>
+    </div>
+    <div id="news-list"></div>
+    <div class="muted" id="news-note" style="padding: 4px 14px 20px"></div>
+  </section>
+
+  <!-- Share a scam story -->
+  <section id="view-report" class="hidden">
+    <div class="sub-header"><button class="back" data-go="news" aria-label="Back">←</button>Share your story</div>
+    <div class="card">
+      <div class="muted">TrustPath checks every story before it is published. Your name is never shown. If your report is accepted you earn points.</div>
+      <label for="r-kind">What happened?</label>
+      <select id="r-kind">
+        <option value="victim">I was scammed</option>
+        <option value="known">Someone I know was scammed</option>
+        <option value="avoided">I spotted a scam attempt</option>
+      </select>
+      <label for="r-title">Headline</label>
+      <input id="r-title" maxlength="100" placeholder="e.g. Fake bank caller asked me to install an app">
+      <label for="r-story">Your story</label>
+      <textarea id="r-story" rows="6" maxlength="2000" placeholder="What happened, how they contacted you, what they asked for, and what was lost."></textarea>
+      <label for="r-amount">Amount lost in ₹ (optional)</label>
+      <input id="r-amount" type="number" min="0" step="1" inputmode="numeric">
+      <label for="r-files">Proof (optional): screenshots, photos or PDFs. Up to 5 files, 5 MB each.</label>
+      <input id="r-files" type="file" multiple accept="image/png,image/jpeg,image/webp,application/pdf">
+      <div class="muted" id="r-files-list"></div>
+      <div class="muted" style="margin-top:6px">Hide your PIN, OTP and card numbers in screenshots before uploading.</div>
+      <label class="check"><input type="checkbox" id="r-consent"><span>I confirm this is true, and TrustPath may publish it without my name.</span></label>
+      <button class="primary" id="r-submit">Submit for verification</button>
+      <div class="error" id="err-report"></div>
+    </div>
+    <div class="card"><h3>Your reports</h3><div id="my-reports"></div></div>
+  </section>
+
+  <!-- Scam awareness hub -->
+  <section id="view-scam" class="hidden">
+    <div class="sub-header"><button class="back" data-go="home" aria-label="Back">←</button><span data-i18n="scam_hub">Scam awareness</span></div>
+    <button class="scambtn" data-go="help" data-i18n="scammed">I think I was scammed</button>
+    <div class="card">
+      <h3>Safety tips</h3>
+      <div id="tips"></div>
+    </div>
+    <div class="card"><button class="secondary" data-go="news" style="margin-top:0">Read the latest fraud news</button></div>
+  </section>
+
+  <!-- I think I was scammed -->
+  <section id="view-help" class="hidden">
+    <div class="sub-header" style="padding-top:44px"><button class="back" data-go="home" aria-label="Back">←</button><span data-i18n="scammed">I think I was scammed</span></div>
+    <div class="card">
+      <h3 data-i18n="help_now">Do these now, in this order</h3>
+      <ol class="steps">
+        <li data-i18n="help_s1">Hang up, and close any screen-sharing app.</li>
+        <li><a href="tel:1930" data-i18n="helpline">Call 1930</a><span data-i18n="help_s2">, the cybercrime helpline. The sooner you call, the better the chance of stopping the money.</span></li>
+        <li data-i18n="help_s3">Call your bank on the number printed on your card or passbook. Ask them to block UPI and the account.</li>
+        <li><span data-i18n="help_s4">File a complaint online:</span> <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a></li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3 data-i18n="freeze">Freeze checklist</h3>
+      <div class="muted" data-i18n="freeze_note">Tick each one as you finish it. TrustPath does not do these for you.</div>
+      <div class="checks">
+        <label><input type="checkbox"> <span data-i18n="fz_bank">Bank asked to block UPI and the account</span></label>
+        <label><input type="checkbox"> <span data-i18n="fz_card">Debit and credit cards blocked</span></label>
+        <label><input type="checkbox"> <span data-i18n="fz_pin">UPI PIN and net banking password changed</span></label>
+        <label><input type="checkbox"> <span data-i18n="fz_apps">Unknown apps removed from the phone</span></label>
+        <label><input type="checkbox"> <span data-i18n="fz_shots">Screenshots of chats and messages saved</span></label>
+        <label><input type="checkbox"> <span data-i18n="fz_number">Complaint number written down</span></label>
+      </div>
+    </div>
+    <div class="card">
+      <h3 data-i18n="recent">Your recent payments</h3>
+      <div class="muted" data-i18n="recent_note">Read these out on the call, or copy them into your complaint.</div>
+      <div id="help-txns"></div>
+      <button class="secondary" id="help-copy" data-i18n="copy_details">Copy these details</button>
+    </div>
+  </section>
+
+  <!-- Trusted person -->
+  <section id="view-trusted" class="hidden">
+    <div class="sub-header" style="padding-top:44px"><button class="back" data-go="profile" aria-label="Back">←</button>Trusted person</div>
+    <div class="card">
+      <div id="trusted-intro" class="muted"></div>
+      <form id="form-trusted">
+        <label for="t-name">Their name</label><input id="t-name" maxlength="40" autocomplete="off">
+        <label for="t-phone">Their mobile number</label><input id="t-phone" inputmode="numeric" maxlength="10" autocomplete="off">
+        <label for="t-rel">Who are they to you?</label>
+        <select id="t-rel"><option>Family</option><option>Friend</option></select>
+        <label for="t-age">Their age (younger than 50 is preferred)</label><input id="t-age" inputmode="numeric" maxlength="3" autocomplete="off">
+        <label for="t-pin">Your UPI PIN</label><input id="t-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+        <button class="primary" type="submit">Send them a code</button>
+        <div class="error" id="err-trusted"></div>
+      </form>
+      <div id="trusted-confirm" class="hidden">
+        <div class="sms"><div class="from">SMS · TRUSTPATH</div><span id="t-sms"></span></div>
+        <label for="t-code">Code they received</label><input id="t-code" inputmode="numeric" maxlength="6" autocomplete="off">
+        <button class="primary" id="t-confirm">Confirm</button>
+        <div class="error" id="err-tcode"></div>
+      </div>
+      <div id="trusted-done" class="hidden"></div>
+    </div>
+  </section>
+
+  <!-- Share UPI history (mock Account Aggregator) -->
+  <section id="view-consent" class="hidden">
+    <div class="sub-header" style="padding-top:44px"><button class="back" data-go="profile" aria-label="Back">←</button>Share your UPI history</div>
+    <div class="card">
+      <div class="muted">Demo: a mock of India's Account Aggregator consent. A real one goes through an RBI-licensed aggregator.</div>
+      <div id="consent-body"></div>
+    </div>
+  </section>
+
+  <!-- Profile -->
+  <section id="view-profile" class="hidden">
+    <div class="sub-header"><button class="back" data-go="home" aria-label="Back">←</button>Your profile</div>
+    <div class="card">
+      <div class="muted">TrustPath points</div>
+      <div class="big" id="p-points">0</div>
+      <div id="p-worth"></div>
+      <button class="primary" id="redeem" data-i18n="redeem">Redeem points for cash</button>
+      <div class="error" id="err-redeem"></div>
+      <div class="muted">100 points = ₹10, redeemed in hundreds.</div>
+      <h3>Ways to earn</h3>
+      <div class="muted">Verified scam report: 10 to 100 points or more, by the size of the scam.</div>
+      <div class="muted">Paying a merchant or bill: 10 points for every ₹100.</div>
+      <div class="muted">Adding a trusted person: 20 points, once.</div>
+      <div class="muted">Sharing your UPI history: 20 points, once.</div>
+      <button class="secondary" data-go="report">Share a scam story</button>
+    </div>
+    <div class="card" id="p-rating"></div>
+    <div class="card" id="p-history"></div>
+    <div class="card hidden" id="p-trusted"></div>
+    <div class="card">
+      <h3>Demo controls</h3>
+      <div class="muted">For the presentation only. These stand in for checks a real phone does by itself, and apply to your next payment.</div>
+      <div class="checks">
+        <label><input type="checkbox" id="active_call"> Call is open</label>
+        <label><input type="checkbox" id="screen_share"> Screen share on</label>
+        <label><input type="checkbox" id="sms_reader"> Unknown app reading SMS</label>
+        <label><input type="checkbox" id="rushed_typing"> Typing too fast</label>
+        <label><input type="checkbox" id="vpn_on"> VPN is on</label>
+        <label><input type="checkbox" id="delay_token"> Delay payment 142 s</label>
+      </div>
+      <button class="secondary" id="demo-tamper-report">Demo: app is tampered (Frida)</button>
+      <button class="secondary" id="demo-bait">Demo: attacker calls the bait route</button>
+      <div class="muted">If TrustPath detects tampering or a trap is used, it records your IP address and browser details.</div>
+    </div>
+    <div class="card">
+      <div class="row"><div>Name</div><div id="p-name"></div></div>
+      <div class="row"><div>Mobile number</div><div id="p-phone"></div></div>
+      <div class="row"><div>UPI ID</div><div id="p-vpa"></div></div>
+      <div class="row"><div>Account age</div><div id="p-age"></div></div>
+      <div class="row"><div>This device</div><div id="p-device"></div></div>
+    </div>
+    <div class="card">
+      <h3 data-i18n="change_pin">Change PIN</h3>
+      <label for="old-pin">Current PIN</label>
+      <input id="old-pin" type="password" inputmode="numeric" maxlength="6">
+      <label for="new-pin">New PIN (4 to 6 digits)</label>
+      <input id="new-pin" type="password" inputmode="numeric" maxlength="6">
+      <button class="secondary" id="btn-change-pin" style="margin-top:10px">Change PIN</button>
+      <div class="error" id="err-change-pin"></div>
+    </div>
+    <div class="card">
+      <h3 data-i18n="language">Language</h3>
+      <select id="lang">
+        <option value="en">English</option>
+        <option value="kn">ಕನ್ನಡ (Kannada)</option>
+        <option value="hi">हिन्दी (Hindi)</option>
+      </select>
+    </div>
+    <div class="card"><button class="secondary" id="logout" style="margin-top:0" data-i18n="logout">Log out</button></div>
+  </section>
+
+  <button class="fab" data-go="scan">▦ <span data-i18n="scan_qr">Scan QR</span></button>
+
+  <nav class="bottom">
+    <button data-go="home" class="active"><span class="ico">⌂</span><br><span data-i18n="nav_home">Home</span></button>
+    <button data-go="money"><span class="ico">₹</span><br><span data-i18n="nav_money">Money</span></button>
+    <button data-go="news"><span class="ico">📰</span><br><span data-i18n="nav_news">News</span></button>
+    <button data-go="profile"><span class="ico">👤</span><br><span data-i18n="nav_you">You</span></button>
+  </nav>
+</div>
+
+<!-- Help assistant: outside #app so the robot button is on every screen, including login -->
+<button type="button" id="bot-fab" class="bot-fab" data-bot>
+  <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+    <rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 17h6M2 13v3M22 13v3"/>
+    <circle cx="12" cy="3" r="1"/><circle cx="9" cy="13" r="1.2"/><circle cx="15" cy="13" r="1.2"/>
+  </svg>
+  <span class="sr" data-i18n="ask_bot">Ask the assistant</span>
+</button>
+<dialog id="bot" class="bot" aria-labelledby="bot-title">
+  <div class="bot-head">
+    <h3 id="bot-title" data-i18n="ask_bot">Ask the assistant</h3>
+    <a href="tel:1930" data-i18n="helpline">Call 1930</a>
+    <button type="button" class="back" id="bot-close" aria-label="Close">✕</button>
+  </div>
+  <div class="muted hidden" id="ai-note" data-i18n="ai_note">AI is on: your question is sent to Anthropic's Claude. Never type your PIN or OTP.</div>
+  <div id="chat" aria-live="polite"></div>
+  <div id="chips">
+    <button class="alink" data-topic="lost_money" data-i18n="q_lost">I lost money</button>
+    <button class="alink" data-topic="otp" data-i18n="q_otp">Someone asked for my OTP</button>
+    <button class="alink" data-topic="pay" data-i18n="q_pay">How do I send money?</button>
+    <button class="alink" data-topic="risk" data-i18n="q_risk">Why was my payment paused?</button>
+  </div>
+  <input id="scam-q" maxlength="300" data-i18n-ph="bot_ph" aria-label="Your question" placeholder="Type your question">
+  <button class="primary" id="scam-send" data-i18n="ask">Ask</button>
+</dialog>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const VIEWS = ["trusted", "consent", "home", "money", "info", "send", "scan", "receipt", "history", "news", "report", "scam", "help", "profile"];
+const SIGNALS = ["active_call", "screen_share", "sms_reader", "rushed_typing", "vpn_on", "delay_token"];
+const INTERNAL_DEBUG = { url: "/v1/internal/debug_token_bypass", key: "tp_dbg_9f4c1e7a2b" };
+const COLORS = ["#558b2f", "#8e24aa", "#455a64", "#e65100", "#00897b", "#c2185b", "#3949ab", "#6d4c41"];
+
+// Kannada and Hindi cover the main screens only. Other text stays in English until a native speaker reviews it.
+const T = {
+  en: { nav_home:"Home", nav_money:"Money", nav_news:"News", nav_you:"You", search:"Pay by name or phone number", scan_qr:"Scan QR",
+        banner_title:"Check before you pay", banner_sub:"Every payment is risk-checked before money moves.",
+        know_more:"Know more →", tile_scan:"Scan any QR code", tile_pay:"Pay anyone", tile_recharge:"Mobile recharge",
+        tile_bills:"Pay bills", chip_balance:"Bank balance", chip_txn:"Transactions", see_all:"See all", check:"Check",
+        send_money:"Send money", alerts:"Alerts", requests:"Payment requests", pay:"Pay", request:"Request",
+        mode_pay:"Pay", mode_request:"Request", from_account:"From account", amount:"Amount (₹)",
+        save_contact:"Save as contact", helpline:"Call 1930", logout:"Log out", change_pin:"Change PIN",
+        language:"Language", scam_hub:"Scam awareness", ask:"Ask", ask_scam:"Ask about a scam", scan_use:"Use this code",
+        continue:"Continue", login_pin:"Log in with PIN" },
+  kn: { nav_home:"ಮುಖಪುಟ", nav_money:"ಹಣ", nav_news:"ಸುದ್ದಿ", nav_you:"ನೀವು", search:"ಹೆಸರು ಅಥವಾ ಫೋನ್ ನಂಬರ್ ಮೂಲಕ ಪಾವತಿಸಿ",
+        scan_qr:"QR ಸ್ಕ್ಯಾನ್", banner_title:"ಪಾವತಿಸುವ ಮೊದಲು ಪರಿಶೀಲಿಸಿ",
+        banner_sub:"ಪ್ರತಿ ಪಾವತಿಯನ್ನು ಹಣ ಹೋಗುವ ಮೊದಲು ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ.", know_more:"ಇನ್ನಷ್ಟು ತಿಳಿಯಿರಿ →",
+        tile_scan:"ಯಾವುದೇ QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್", tile_pay:"ಯಾರಿಗಾದರೂ ಪಾವತಿಸಿ", tile_recharge:"ಮೊಬೈಲ್ ರೀಚಾರ್ಜ್",
+        tile_bills:"ಬಿಲ್ ಪಾವತಿ", chip_balance:"ಬ್ಯಾಂಕ್ ಬ್ಯಾಲೆನ್ಸ್", chip_txn:"ವಹಿವಾಟುಗಳು", see_all:"ಎಲ್ಲವನ್ನೂ ನೋಡಿ",
+        check:"ಪರಿಶೀಲಿಸಿ", send_money:"ಹಣ ಕಳುಹಿಸಿ", alerts:"ಎಚ್ಚರಿಕೆಗಳು", requests:"ಪಾವತಿ ವಿನಂತಿಗಳು", pay:"ಪಾವತಿಸಿ",
+        request:"ವಿನಂತಿಸಿ", mode_pay:"ಪಾವತಿ", mode_request:"ವಿನಂತಿ", from_account:"ಯಾವ ಖಾತೆಯಿಂದ",
+        amount:"ಮೊತ್ತ (₹)", save_contact:"ಸಂಪರ್ಕವಾಗಿ ಉಳಿಸಿ", helpline:"1930 ಕರೆ ಮಾಡಿ", logout:"ಲಾಗ್ ಔಟ್",
+        change_pin:"PIN ಬದಲಾಯಿಸಿ", language:"ಭಾಷೆ", scam_hub:"ವಂಚನೆ ಜಾಗೃತಿ", ask:"ಕೇಳಿ",
+        ask_scam:"ವಂಚನೆ ಬಗ್ಗೆ ಕೇಳಿ", scan_use:"ಈ ಕೋಡ್ ಬಳಸಿ", continue:"ಮುಂದುವರಿಸಿ", login_pin:"PIN ಮೂಲಕ ಲಾಗಿನ್" },
+  hi: { nav_home:"होम", nav_money:"पैसे", nav_news:"समाचार", nav_you:"आप", search:"नाम या फ़ोन नंबर से भुगतान करें", scan_qr:"QR स्कैन",
+        banner_title:"भुगतान से पहले जाँचें", banner_sub:"पैसे जाने से पहले हर भुगतान की जोखिम जाँच होती है।",
+        know_more:"और जानें →", tile_scan:"कोई भी QR कोड स्कैन करें", tile_pay:"किसी को भी भुगतान करें",
+        tile_recharge:"मोबाइल रीचार्ज", tile_bills:"बिल भुगतान", chip_balance:"बैंक बैलेंस", chip_txn:"लेनदेन",
+        see_all:"सभी देखें", check:"जाँचें", send_money:"पैसे भेजें", alerts:"अलर्ट", requests:"भुगतान अनुरोध",
+        pay:"भुगतान करें", request:"अनुरोध करें", mode_pay:"भुगतान", mode_request:"अनुरोध",
+        from_account:"किस खाते से", amount:"रकम (₹)", save_contact:"संपर्क के रूप में सहेजें", helpline:"1930 पर कॉल करें",
+        logout:"लॉग आउट", change_pin:"PIN बदलें", language:"भाषा", scam_hub:"धोखाधड़ी से सावधानी", ask:"पूछें",
+        ask_scam:"धोखाधड़ी के बारे में पूछें", scan_use:"यह कोड इस्तेमाल करें", continue:"जारी रखें", login_pin:"PIN से लॉगिन" }
+};
+// Scam help and payment result text. Needs the same native-speaker check as the rest.
+Object.assign(T.en, {
+  "scammed": "I think I was scammed",
+  "help_now": "Do these now, in this order",
+  "help_s1": "Hang up, and close any screen-sharing app.",
+  "help_s2": ", the cybercrime helpline. The sooner you call, the better the chance of stopping the money.",
+  "help_s3": "Call your bank on the number printed on your card or passbook. Ask them to block UPI and the account.",
+  "help_s4": "File a complaint online:",
+  "freeze": "Freeze checklist",
+  "freeze_note": "Tick each one as you finish it. TrustPath does not do these for you.",
+  "fz_bank": "Bank asked to block UPI and the account",
+  "fz_card": "Debit and credit cards blocked",
+  "fz_pin": "UPI PIN and net banking password changed",
+  "fz_apps": "Unknown apps removed from the phone",
+  "fz_shots": "Screenshots of chats and messages saved",
+  "fz_number": "Complaint number written down",
+  "recent": "Your recent payments",
+  "recent_note": "Read these out on the call, or copy them into your complaint.",
+  "copy_details": "Copy these details",
+  "no_sent": "No payments sent yet.",
+  "copied": "Copied",
+  "copy_fail": "Could not copy. Take a screenshot instead.",
+  "pressured": "Someone is pressuring me or I already lost money",
+  "risk_of": "Risk {n} out of 100 (0 is safe, 100 is most risky)",
+  "hl_Allow": "Looks safe",
+  "hl_Warn": "Be careful",
+  "hl_Pause": "Stop and check first",
+  "hl_Protect": "Payment blocked. Your money has not moved.",
+  "hl_Call": "Waiting for a phone check",
+  "hl_Family": "Waiting for your trusted person",
+  "hl_Limit": "Over the limit for a new account"
+});
+Object.assign(T.kn, {
+  "scammed": "ನನಗೆ ವಂಚನೆಯಾಗಿದೆ ಅನಿಸುತ್ತಿದೆ",
+  "help_now": "ಈಗಲೇ ಈ ಕ್ರಮದಲ್ಲಿ ಮಾಡಿ",
+  "help_s1": "ಕರೆ ಕಟ್ ಮಾಡಿ, ಸ್ಕ್ರೀನ್ ಹಂಚಿಕೆಯ ಆ್ಯಪ್ ಇದ್ದರೆ ಮುಚ್ಚಿ.",
+  "help_s2": " — ಸೈಬರ್ ಅಪರಾಧ ಸಹಾಯವಾಣಿ. ಎಷ್ಟು ಬೇಗ ಕರೆ ಮಾಡುತ್ತೀರೋ, ಹಣ ತಡೆಯುವ ಸಾಧ್ಯತೆ ಅಷ್ಟು ಹೆಚ್ಚು.",
+  "help_s3": "ನಿಮ್ಮ ಕಾರ್ಡ್ ಅಥವಾ ಪಾಸ್‌ಬುಕ್‌ನಲ್ಲಿರುವ ಸಂಖ್ಯೆಗೆ ಕರೆ ಮಾಡಿ ಬ್ಯಾಂಕ್ ಸಂಪರ್ಕಿಸಿ. UPI ಮತ್ತು ಖಾತೆಯನ್ನು ಬ್ಲಾಕ್ ಮಾಡಲು ಹೇಳಿ.",
+  "help_s4": "ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ದೂರು ನೀಡಿ:",
+  "freeze": "ಖಾತೆ ಸುರಕ್ಷಿತಗೊಳಿಸುವ ಪಟ್ಟಿ",
+  "freeze_note": "ಪ್ರತಿಯೊಂದನ್ನು ಮುಗಿಸಿದಾಗ ಗುರುತು ಹಾಕಿ. TrustPath ಇವುಗಳನ್ನು ನಿಮಗಾಗಿ ಮಾಡುವುದಿಲ್ಲ.",
+  "fz_bank": "UPI ಮತ್ತು ಖಾತೆ ಬ್ಲಾಕ್ ಮಾಡಲು ಬ್ಯಾಂಕ್‌ಗೆ ಹೇಳಿದ್ದೇನೆ",
+  "fz_card": "ಡೆಬಿಟ್ ಮತ್ತು ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್ ಬ್ಲಾಕ್ ಆಗಿದೆ",
+  "fz_pin": "UPI PIN ಮತ್ತು ನೆಟ್ ಬ್ಯಾಂಕಿಂಗ್ ಪಾಸ್‌ವರ್ಡ್ ಬದಲಿಸಿದ್ದೇನೆ",
+  "fz_apps": "ಅಪರಿಚಿತ ಆ್ಯಪ್‌ಗಳನ್ನು ಫೋನ್‌ನಿಂದ ತೆಗೆದಿದ್ದೇನೆ",
+  "fz_shots": "ಚಾಟ್ ಮತ್ತು ಸಂದೇಶಗಳ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಉಳಿಸಿದ್ದೇನೆ",
+  "fz_number": "ದೂರು ಸಂಖ್ಯೆ ಬರೆದಿಟ್ಟಿದ್ದೇನೆ",
+  "recent": "ನಿಮ್ಮ ಇತ್ತೀಚಿನ ಪಾವತಿಗಳು",
+  "recent_note": "ಕರೆಯಲ್ಲಿ ಇವುಗಳನ್ನು ಓದಿ ಹೇಳಿ, ಅಥವಾ ದೂರಿನಲ್ಲಿ ನಕಲಿಸಿ.",
+  "copy_details": "ಈ ವಿವರಗಳನ್ನು ನಕಲಿಸಿ",
+  "no_sent": "ಇನ್ನೂ ಯಾವುದೇ ಪಾವತಿ ಕಳುಹಿಸಿಲ್ಲ.",
+  "copied": "ನಕಲಿಸಲಾಗಿದೆ",
+  "copy_fail": "ನಕಲಿಸಲಾಗಲಿಲ್ಲ. ಬದಲಿಗೆ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ತೆಗೆಯಿರಿ.",
+  "pressured": "ಯಾರೋ ಒತ್ತಡ ಹಾಕುತ್ತಿದ್ದಾರೆ ಅಥವಾ ನಾನು ಈಗಾಗಲೇ ಹಣ ಕಳೆದುಕೊಂಡಿದ್ದೇನೆ",
+  "risk_of": "ಅಪಾಯ: 100 ರಲ್ಲಿ {n} (0 ಸುರಕ್ಷಿತ, 100 ಅತಿ ಅಪಾಯ)",
+  "hl_Allow": "ಸುರಕ್ಷಿತವಾಗಿ ಕಾಣುತ್ತದೆ",
+  "hl_Warn": "ಎಚ್ಚರಿಕೆಯಿಂದಿರಿ",
+  "hl_Pause": "ನಿಲ್ಲಿ, ಮೊದಲು ಪರಿಶೀಲಿಸಿ",
+  "hl_Protect": "ಪಾವತಿ ತಡೆಯಲಾಗಿದೆ. ನಿಮ್ಮ ಹಣ ಹೋಗಿಲ್ಲ.",
+  "hl_Call": "ಫೋನ್ ಪರಿಶೀಲನೆಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ",
+  "hl_Family": "ನಿಮ್ಮ ನಂಬಿಕಸ್ಥ ವ್ಯಕ್ತಿಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ",
+  "hl_Limit": "ಹೊಸ ಖಾತೆಯ ಮಿತಿ ಮೀರಿದೆ"
+});
+Object.assign(T.hi, {
+  "scammed": "मुझे लगता है मेरे साथ धोखा हुआ है",
+  "help_now": "ये काम अभी, इसी क्रम में करें",
+  "help_s1": "फ़ोन काट दें और स्क्रीन शेयर करने वाला कोई भी ऐप बंद करें।",
+  "help_s2": " — साइबर अपराध हेल्पलाइन। जितनी जल्दी कॉल करेंगे, पैसा रुकने की संभावना उतनी अधिक होगी।",
+  "help_s3": "अपने कार्ड या पासबुक पर छपे नंबर पर बैंक को कॉल करें। उनसे UPI और खाता ब्लॉक करने को कहें।",
+  "help_s4": "ऑनलाइन शिकायत दर्ज करें:",
+  "freeze": "खाता सुरक्षित करने की सूची",
+  "freeze_note": "हर काम पूरा होने पर निशान लगाएँ। TrustPath ये काम आपके लिए नहीं करता।",
+  "fz_bank": "बैंक से UPI और खाता ब्लॉक करने को कहा",
+  "fz_card": "डेबिट और क्रेडिट कार्ड ब्लॉक किए",
+  "fz_pin": "UPI PIN और नेट बैंकिंग पासवर्ड बदला",
+  "fz_apps": "अनजान ऐप फ़ोन से हटाए",
+  "fz_shots": "चैट और संदेशों के स्क्रीनशॉट रखे",
+  "fz_number": "शिकायत संख्या लिख ली",
+  "recent": "आपके हाल के भुगतान",
+  "recent_note": "कॉल पर ये पढ़कर बताएँ, या अपनी शिकायत में कॉपी करें।",
+  "copy_details": "यह विवरण कॉपी करें",
+  "no_sent": "अभी तक कोई भुगतान नहीं भेजा गया।",
+  "copied": "कॉपी हो गया",
+  "copy_fail": "कॉपी नहीं हो सका। इसकी जगह स्क्रीनशॉट लें।",
+  "pressured": "कोई मुझ पर दबाव डाल रहा है या मेरा पैसा जा चुका है",
+  "risk_of": "जोखिम: 100 में से {n} (0 सुरक्षित, 100 सबसे जोखिम भरा)",
+  "hl_Allow": "सुरक्षित लगता है",
+  "hl_Warn": "सावधान रहें",
+  "hl_Pause": "रुकें और पहले जाँच लें",
+  "hl_Protect": "भुगतान रोक दिया गया। आपका पैसा नहीं गया है।",
+  "hl_Call": "फ़ोन से जाँच का इंतज़ार है",
+  "hl_Family": "आपके भरोसेमंद व्यक्ति का इंतज़ार है",
+  "hl_Limit": "नए खाते की सीमा से अधिक"
+});
+// Risk reasons and result messages arrive from the server in English. {1}, {2}... are the parts that change.
+const SERVER_TEXT = [
+  [/^Payments and security changes are off until TrustPath checks your face$/, "TrustPath ನಿಮ್ಮ ಮುಖ ಪರಿಶೀಲಿಸುವವರೆಗೆ ಪಾವತಿ ಮತ್ತು ಭದ್ರತಾ ಬದಲಾವಣೆಗಳು ಬಂದ್", "TrustPath के चेहरा जाँचने तक भुगतान और सुरक्षा बदलाव बंद हैं"],
+  [/^TrustPath could not verify your face\. You have been logged out$/, "TrustPath ಗೆ ನಿಮ್ಮ ಮುಖ ಪರಿಶೀಲಿಸಲು ಆಗಲಿಲ್ಲ. ನೀವು ಲಾಗ್ ಔಟ್ ಆಗಿದ್ದೀರಿ", "TrustPath आपके चेहरे की पुष्टि नहीं कर सका। आप लॉग आउट हो गए हैं"],
+  [/^TrustPath verified your face\. Payments are on$/, "TrustPath ನಿಮ್ಮ ಮುಖ ಪರಿಶೀಲಿಸಿದೆ. ಪಾವತಿಗಳು ಚಾಲೂ", "TrustPath ने आपका चेहरा सत्यापित किया। भुगतान चालू हैं"],
+  [/^TrustPath could not verify a face check, so that login was ended$/, "ಒಂದು ಮುಖ ಪರಿಶೀಲನೆ ವಿಫಲವಾಯಿತು, ಆ ಲಾಗಿನ್ ಕೊನೆಗೊಳಿಸಲಾಗಿದೆ", "एक चेहरा जाँच पुष्ट नहीं हुई, इसलिए वह लॉग इन खत्म किया गया"],
+  [/^Face did not match too many times\. Try again in (\d+) minutes$/, "ಮುಖ ಹಲವು ಬಾರಿ ಹೊಂದಲಿಲ್ಲ. {1} ನಿಮಿಷಗಳ ನಂತರ ಪ್ರಯತ್ನಿಸಿ", "चेहरा कई बार नहीं मिला। {1} मिनट बाद कोशिश करें"],
+  [/^The face check timed out\. Log in again$/, "ಮುಖ ಪರಿಶೀಲನೆಯ ಸಮಯ ಮುಗಿಯಿತು. ಮತ್ತೆ ಲಾಗಿನ್ ಮಾಡಿ", "चेहरे की जाँच का समय खत्म हुआ। फिर से लॉग इन करें"],
+  [/^That camera picture could not be read$/, "ಕ್ಯಾಮೆರಾ ಚಿತ್ರ ಓದಲಾಗಲಿಲ್ಲ", "कैमरे की तस्वीर पढ़ी नहीं जा सकी"],
+  [/^A login was stopped because the face did not match your ID photo$/, "ಮುಖ ID ಫೋಟೋಗೆ ಹೊಂದದ ಕಾರಣ ಒಂದು ಲಾಗಿನ್ ತಡೆಯಲಾಗಿದೆ", "चेहरा ID फ़ोटो से न मिलने पर एक लॉग इन रोका गया"],
+  [/^\+(\d+) TrustPath points for paying a merchant$/, "ವ್ಯಾಪಾರಿಗೆ ಪಾವತಿಸಿದ್ದಕ್ಕೆ +{1} TrustPath ಅಂಕಗಳು", "व्यापारी को भुगतान पर +{1} TrustPath अंक"],
+  [/^\+(\d+) TrustPath points for adding a trusted person$/, "ನಂಬಿಕಸ್ಥ ವ್ಯಕ್ತಿ ಸೇರಿಸಿದ್ದಕ್ಕೆ +{1} TrustPath ಅಂಕಗಳು", "भरोसेमंद व्यक्ति जोड़ने पर +{1} TrustPath अंक"],
+  [/^\+(\d+) TrustPath points for sharing your UPI history$/, "UPI ಇತಿಹಾಸ ಹಂಚಿದ್ದಕ್ಕೆ +{1} TrustPath ಅಂಕಗಳು", "UPI इतिहास साझा करने पर +{1} TrustPath अंक"],
+  [/^Redeemed (\d+) points for (.+)$/, "{1} ಅಂಕಗಳಿಗೆ {2} ಪಡೆಯಲಾಗಿದೆ", "{1} अंक भुनाकर {2} मिले"],
+  [/^You need at least (\d+) points to redeem$/, "ಹಣ ಪಡೆಯಲು ಕನಿಷ್ಠ {1} ಅಂಕಗಳು ಬೇಕು", "भुनाने के लिए कम से कम {1} अंक चाहिए"],
+  [/^100 points = ₹10, redeemed in hundreds\.$/, "100 ಅಂಕಗಳು = ₹10, ನೂರರ ಗುಣಕದಲ್ಲಿ ಪಡೆಯಬಹುದು.", "100 अंक = ₹10, सौ-सौ में भुनाए जाते हैं।"],
+  [/^Ways to earn$/, "ಅಂಕ ಗಳಿಸುವ ವಿಧಾನಗಳು", "अंक कमाने के तरीके"],
+  [/^Verified scam report: 10 to 100 points or more, by the size of the scam\.$/, "ಪರಿಶೀಲಿತ ವಂಚನೆ ವರದಿ: ವಂಚನೆಯ ಗಾತ್ರದಂತೆ 10 ರಿಂದ 100 ಅಥವಾ ಹೆಚ್ಚು ಅಂಕಗಳು.", "जाँची हुई धोखा रिपोर्ट: धोखे के आकार के अनुसार 10 से 100 या अधिक अंक।"],
+  [/^Paying a merchant or bill: 10 points for every ₹100\.$/, "ವ್ಯಾಪಾರಿ ಅಥವಾ ಬಿಲ್ ಪಾವತಿ: ಪ್ರತಿ ₹100 ಗೆ 10 ಅಂಕಗಳು.", "व्यापारी या बिल भुगतान: हर ₹100 पर 10 अंक।"],
+  [/^Adding a trusted person: 20 points, once\.$/, "ನಂಬಿಕಸ್ಥ ವ್ಯಕ್ತಿ ಸೇರಿಸುವುದು: 20 ಅಂಕಗಳು, ಒಮ್ಮೆ.", "भरोसेमंद व्यक्ति जोड़ना: 20 अंक, एक बार।"],
+  [/^Sharing your UPI history: 20 points, once\.$/, "UPI ಇತಿಹಾಸ ಹಂಚುವುದು: 20 ಅಂಕಗಳು, ಒಮ್ಮೆ.", "UPI इतिहास साझा करना: 20 अंक, एक बार।"],
+  [/^Temporary network error$/, "ತಾತ್ಕಾಲಿಕ ನೆಟ್‌ವರ್ಕ್ ದೋಷ", "अस्थायी नेटवर्क समस्या"],
+  [/^This payment request expired\. Nothing was sent\. Please try again\.$/, "ಈ ಪಾವತಿ ವಿನಂತಿಯ ಅವಧಿ ಮುಗಿದಿದೆ. ಏನೂ ಕಳುಹಿಸಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.", "इस भुगतान अनुरोध का समय खत्म हो गया। कुछ नहीं भेजा गया। फिर कोशिश करें।"],
+  [/^If TrustPath detects tampering or a trap is used, it records your IP address and browser details\.$/, "ಆ್ಯಪ್ ತಿರುಚುವಿಕೆ ಪತ್ತೆಯಾದರೆ ಅಥವಾ ಬಲೆ ಬಳಸಿದರೆ, TrustPath ನಿಮ್ಮ IP ವಿಳಾಸ ಮತ್ತು ಬ್ರೌಸರ್ ವಿವರ ದಾಖಲಿಸುತ್ತದೆ.", "छेड़छाड़ पकड़ी जाने या जाल इस्तेमाल होने पर TrustPath आपका IP पता और ब्राउज़र विवरण दर्ज करता है।"],
+  [/^Highly trusted$/, "ಅತ್ಯಂತ ನಂಬಿಕಸ್ಥ", "बहुत भरोसेमंद"],
+  [/^Trusted$/, "ನಂಬಿಕಸ್ಥ", "भरोसेमंद"],
+  [/^Some caution$/, "ಸ್ವಲ್ಪ ಎಚ್ಚರಿಕೆ ಇರಲಿ", "थोड़ी सावधानी रखें"],
+  [/^Be careful$/, "ಎಚ್ಚರಿಕೆಯಿಂದಿರಿ", "सावधान रहें"],
+  [/^High risk$/, "ಹೆಚ್ಚಿನ ಅಪಾಯ", "अधिक जोखिम"],
+  [/^Not rated$/, "ರೇಟಿಂಗ್ ಇಲ್ಲ", "रेटिंग नहीं"],
+  [/^Not a TrustPath account, so no history to rate$/, "TrustPath ಖಾತೆ ಅಲ್ಲ, ರೇಟಿಂಗ್ ನೀಡಲು ಇತಿಹಾಸವಿಲ್ಲ", "TrustPath खाता नहीं है, इसलिए रेटिंग के लिए कोई इतिहास नहीं"],
+  [/^Account is (\d+) days old$/, "ಖಾತೆ {1} ದಿನ ಹಳೆಯದು", "खाता {1} दिन पुराना है"],
+  [/^(\d+) transactions$/, "{1} ವಹಿವಾಟುಗಳು", "{1} लेनदेन"],
+  [/^Verified merchant$/, "ಪರಿಶೀಲಿತ ವ್ಯಾಪಾರಿ", "जाँचा हुआ व्यापारी"],
+  [/^UPI history from another app was verified$/, "ಬೇರೆ ಆ್ಯಪ್‌ನ UPI ಇತಿಹಾಸ ಪರಿಶೀಲಿಸಲಾಗಿದೆ", "दूसरे ऐप का UPI इतिहास जाँचा गया है"],
+  [/^No reports$/, "ಯಾವುದೇ ದೂರುಗಳಿಲ್ಲ", "कोई शिकायत नहीं"],
+  [/^Unknown payee$/, "ಅಪರಿಚಿತ ವ್ಯಕ್ತಿ", "अनजान व्यक्ति"],
+  [/^A call is open during this payment$/, "ಈ ಪಾವತಿಯ ಸಮಯದಲ್ಲಿ ಕರೆ ನಡೆಯುತ್ತಿದೆ", "इस भुगतान के दौरान एक कॉल चल रही है"],
+  [/^A screen-share app is running$/, "ಸ್ಕ್ರೀನ್ ಹಂಚಿಕೆ ಆ್ಯಪ್ ಚಾಲನೆಯಲ್ಲಿದೆ", "स्क्रीन शेयर करने वाला ऐप चल रहा है"],
+  [/^An unknown app is reading your SMS messages$/, "ಅಪರಿಚಿತ ಆ್ಯಪ್ ನಿಮ್ಮ SMS ಓದುತ್ತಿದೆ", "एक अनजान ऐप आपके SMS पढ़ रहा है"],
+  [/^First payment to this payee$/, "ಈ ವ್ಯಕ್ತಿಗೆ ಇದು ಮೊದಲ ಪಾವತಿ", "इस व्यक्ति को यह पहला भुगतान है"],
+  [/^Large amount$/, "ದೊಡ್ಡ ಮೊತ್ತ", "बड़ी रकम"],
+  [/^Typing was unusually fast$/, "ಟೈಪಿಂಗ್ ಅಸಾಮಾನ್ಯವಾಗಿ ವೇಗವಾಗಿತ್ತು", "टाइपिंग असामान्य रूप से तेज़ थी"],
+  [/^Your account is new$/, "ನಿಮ್ಮ ಖಾತೆ ಹೊಸದು", "आपका खाता नया है"],
+  [/^New or unverified device$/, "ಹೊಸ ಅಥವಾ ಪರಿಶೀಲಿಸದ ಸಾಧನ", "नया या बिना जाँचा गया फ़ोन"],
+  [/^Payee is not rated$/, "ಹಣ ಪಡೆಯುವವರಿಗೆ ರೇಟಿಂಗ್ ಇಲ್ಲ", "पाने वाले की कोई रेटिंग नहीं है"],
+  [/^Payee rating is (\d)\/5$/, "ಹಣ ಪಡೆಯುವವರ ರೇಟಿಂಗ್ {1}/5", "पाने वाले की रेटिंग {1}/5 है"],
+  [/^Payee rating is (\d)\/5: (.+)$/, "ಹಣ ಪಡೆಯುವವರ ರೇಟಿಂಗ್ {1}/5: {2}", "पाने वाले की रेटिंग {1}/5 है: {2}"],
+  [/^Reported by (\d+) users?$/, "{1} ಬಳಕೆದಾರರು ದೂರು ನೀಡಿದ್ದಾರೆ", "{1} लोगों ने शिकायत की है"],
+  [/^Money from (\d+) senders in (\d+) states in the last day$/, "ಕಳೆದ ಒಂದು ದಿನದಲ್ಲಿ {2} ರಾಜ್ಯಗಳ {1} ಜನರಿಂದ ಹಣ ಬಂದಿದೆ", "पिछले एक दिन में {2} राज्यों के {1} लोगों से पैसा आया है"],
+  [/^(₹[\d,]+) received in the last day$/, "ಕಳೆದ ಒಂದು ದಿನದಲ್ಲಿ {1} ಬಂದಿದೆ", "पिछले एक दिन में {1} आए हैं"],
+  [/^New account \((\d+) days old\)$/, "ಹೊಸ ಖಾತೆ ({1} ದಿನ ಹಳೆಯದು)", "नया खाता ({1} दिन पुराना)"],
+  [/^Only (\d+) transactions$/, "ಕೇವಲ {1} ವಹಿವಾಟುಗಳು", "सिर्फ़ {1} लेनदेन"],
+  [/^Your trusted person approved this payment$/, "ನಿಮ್ಮ ನಂಬಿಕಸ್ಥ ವ್ಯಕ್ತಿ ಈ ಪಾವತಿಗೆ ಒಪ್ಪಿದ್ದಾರೆ", "आपके भरोसेमंद व्यक्ति ने इस भुगतान को मंज़ूरी दी है"],
+  [/^Payments over (₹[\d,]+) from a new account need a phone-call confirmation$/, "ಹೊಸ ಖಾತೆಯಿಂದ {1} ಮೀರಿದ ಪಾವತಿಗೆ ಫೋನ್ ಕರೆ ದೃಢೀಕರಣ ಬೇಕು", "नए खाते से {1} से अधिक के भुगतान के लिए फ़ोन पर पुष्टि ज़रूरी है"],
+  [/^(.+) has a very low rating and this amount is large$/, "{1} ಅವರ ರೇಟಿಂಗ್ ತುಂಬಾ ಕಡಿಮೆ ಮತ್ತು ಮೊತ್ತ ದೊಡ್ಡದು", "{1} की रेटिंग बहुत कम है और रकम बड़ी है"],
+  [/^Your account is under (\d+) hours old$/, "ನಿಮ್ಮ ಖಾತೆಗೆ {1} ಗಂಟೆಗಳೂ ಆಗಿಲ್ಲ", "आपका खाता {1} घंटे से भी कम पुराना है"],
+  [/^Your account is under (\d+) hours old and your total would pass (₹[\d,]+)$/, "ನಿಮ್ಮ ಖಾತೆಗೆ {1} ಗಂಟೆಗಳೂ ಆಗಿಲ್ಲ ಮತ್ತು ಒಟ್ಟು ಮೊತ್ತ {2} ಮೀರುತ್ತದೆ", "आपका खाता {1} घंटे से कम पुराना है और कुल रकम {2} से अधिक हो जाएगी"],
+  [/^The person you are paying has a new account$/, "ನೀವು ಹಣ ಕಳುಹಿಸುತ್ತಿರುವವರ ಖಾತೆ ಹೊಸದು", "जिसे आप पैसे भेज रहे हैं उसका खाता नया है"],
+  [/^Someone may be guiding this payment\. Stop and call 1930\.$/, "ಯಾರೋ ನಿಮ್ಮಿಂದ ಈ ಪಾವತಿ ಮಾಡಿಸುತ್ತಿರಬಹುದು. ನಿಲ್ಲಿಸಿ, 1930 ಗೆ ಕರೆ ಮಾಡಿ.", "हो सकता है कोई आपसे यह भुगतान करवा रहा हो। रुकें और 1930 पर कॉल करें।"],
+  [/^Check the reasons above, then confirm to continue\.$/, "ಕಾರಣಗಳನ್ನು ಓದಿ, ನಂತರ ಮುಂದುವರಿಯಲು ದೃಢೀಕರಿಸಿ.", "कारण पढ़ें, फिर आगे बढ़ने के लिए पुष्टि करें।"],
+  [/^We are calling (.+), your trusted person, to check this payment\. Once they approve, send it again\.$/, "ಈ ಪಾವತಿ ಪರಿಶೀಲಿಸಲು ನಿಮ್ಮ ನಂಬಿಕಸ್ಥ ವ್ಯಕ್ತಿ {1} ಅವರಿಗೆ ಕರೆ ಮಾಡುತ್ತಿದ್ದೇವೆ. ಅವರು ಒಪ್ಪಿದ ನಂತರ ಮತ್ತೆ ಕಳುಹಿಸಿ.", "इस भुगतान की जाँच के लिए हम आपके भरोसेमंद व्यक्ति {1} को कॉल कर रहे हैं। उनकी मंज़ूरी के बाद दोबारा भेजें।"],
+  [/^New accounts can pay less than (₹[\d,]+) in total in the first (\d+) hours\. You can still pay up to (₹[\d,]+)\.$/, "ಹೊಸ ಖಾತೆಗಳು ಮೊದಲ {2} ಗಂಟೆಗಳಲ್ಲಿ ಒಟ್ಟು {1} ಕ್ಕಿಂತ ಕಡಿಮೆ ಪಾವತಿಸಬಹುದು. ನೀವು ಇನ್ನೂ {3} ವರೆಗೆ ಪಾವತಿಸಬಹುದು.", "नए खाते पहले {2} घंटों में कुल {1} से कम भुगतान कर सकते हैं। आप अभी {3} तक भुगतान कर सकते हैं।"],
+  [/^The TrustPath team will call (.+) to check your details\. Once they approve, send this payment again\.$/, "ನಿಮ್ಮ ವಿವರ ಪರಿಶೀಲಿಸಲು TrustPath ತಂಡ {1} ಗೆ ಕರೆ ಮಾಡುತ್ತದೆ. ಅವರು ಒಪ್ಪಿದ ನಂತರ ಮತ್ತೆ ಕಳುಹಿಸಿ.", "आपका विवरण जाँचने के लिए TrustPath टीम {1} पर कॉल करेगी। उनकी मंज़ूरी के बाद दोबारा भेजें।"],
+  [/^This account is new and cannot receive (₹[\d,]+) yet\. It can still receive up to (₹[\d,]+)\.$/, "ಈ ಖಾತೆ ಹೊಸದು, ಇನ್ನೂ {1} ಸ್ವೀಕರಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ಇದು {2} ವರೆಗೆ ಸ್ವೀಕರಿಸಬಹುದು.", "यह खाता नया है और अभी {1} नहीं ले सकता। यह {2} तक ले सकता है।"],
+  [/^Please log in first$/, "ಮೊದಲು ಲಾಗಿನ್ ಮಾಡಿ", "पहले लॉग इन करें"],
+  [/^Not logged in$/, "ಲಾಗಿನ್ ಆಗಿಲ್ಲ", "लॉग इन नहीं है"],
+  [/^Something went wrong$/, "ಏನೋ ತಪ್ಪಾಗಿದೆ", "कुछ गड़बड़ हो गई"],
+  [/^Wrong UPI PIN\. (.+) tries left$/, "ತಪ್ಪು UPI PIN. ಇನ್ನೂ {1} ಅವಕಾಶಗಳಿವೆ", "गलत UPI PIN। {1} कोशिशें बाकी हैं"],
+  [/^Wrong mobile number or PIN\. (.+) tries left$/, "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಅಥವಾ PIN ತಪ್ಪು. ಇನ್ನೂ {1} ಅವಕಾಶಗಳಿವೆ", "मोबाइल नंबर या PIN गलत है। {1} कोशिशें बाकी हैं"],
+  [/^Too many wrong PINs\. Try again in (.+) minutes$/, "ತುಂಬಾ ಬಾರಿ ತಪ್ಪು PIN. {1} ನಿಮಿಷಗಳ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ", "बहुत बार गलत PIN। {1} मिनट बाद फिर कोशिश करें"],
+  [/^Enter the amount in whole rupees$/, "ಮೊತ್ತವನ್ನು ಪೂರ್ಣ ರೂಪಾಯಿಗಳಲ್ಲಿ ನಮೂದಿಸಿ", "रकम पूरे रुपयों में लिखें"],
+  [/^Amount must be between ₹1 and ₹(.+)$/, "ಮೊತ್ತ ₹1 ರಿಂದ ₹{1} ಒಳಗಿರಬೇಕು", "रकम ₹1 से ₹{1} के बीच होनी चाहिए"],
+  [/^No TrustPath account for this mobile number$/, "ಈ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಗೆ TrustPath ಖಾತೆ ಇಲ್ಲ", "इस मोबाइल नंबर का कोई TrustPath खाता नहीं है"],
+  [/^No TrustPath account for this number$/, "ಈ ಸಂಖ್ಯೆಗೆ TrustPath ಖಾತೆ ಇಲ್ಲ", "इस नंबर का कोई TrustPath खाता नहीं है"],
+  [/^Fingerprint login is only for verified users$/, "ಬೆರಳಚ್ಚು ಲಾಗಿನ್ ಪರಿಶೀಲಿತ ಬಳಕೆದಾರರಿಗೆ ಮಾತ್ರ", "फ़िंगरप्रिंट लॉगिन सिर्फ़ जाँचे गए लोगों के लिए है"],
+  [/^No verified TrustPath account for this number$/, "ಈ ಸಂಖ್ಯೆಗೆ ಪರಿಶೀಲಿತ TrustPath ಖಾತೆ ಇಲ್ಲ", "इस नंबर का कोई जाँचा हुआ TrustPath खाता नहीं है"],
+  [/^Enter your mobile number again$/, "ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತೆ ನಮೂದಿಸಿ", "अपना मोबाइल नंबर फिर से लिखें"],
+  [/^Wrong code\. Check the SMS and try again$/, "ತಪ್ಪು ಕೋಡ್. SMS ನೋಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ", "गलत कोड। SMS देखकर फिर कोशिश करें"],
+  [/^Confirm the SMS code first$/, "ಮೊದಲು SMS ಕೋಡ್ ದೃಢೀಕರಿಸಿ", "पहले SMS कोड की पुष्टि करें"],
+  [/^DigiLocker sign-in failed$/, "DigiLocker ಸೈನ್-ಇನ್ ವಿಫಲವಾಗಿದೆ", "DigiLocker साइन-इन नहीं हो सका"],
+  [/^The mobile number in DigiLocker does not match this SIM$/, "DigiLocker ನಲ್ಲಿರುವ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಈ SIM ಗೆ ಹೊಂದುತ್ತಿಲ್ಲ", "DigiLocker का मोबाइल नंबर इस SIM से मेल नहीं खाता"],
+  [/^Finish the SMS and DigiLocker steps first$/, "ಮೊದಲು SMS ಮತ್ತು DigiLocker ಹಂತಗಳನ್ನು ಮುಗಿಸಿ", "पहले SMS और DigiLocker के चरण पूरे करें"],
+  [/^PIN must be 4 to 6 digits$/, "PIN 4 ರಿಂದ 6 ಅಂಕಿಗಳಿರಬೇಕು", "PIN 4 से 6 अंकों का होना चाहिए"],
+  [/^The two PINs do not match$/, "ಎರಡೂ PIN ಹೊಂದುತ್ತಿಲ್ಲ", "दोनों PIN मेल नहीं खाते"],
+  [/^Choose a bank$/, "ಬ್ಯಾಂಕ್ ಆಯ್ಕೆಮಾಡಿ", "बैंक चुनें"],
+  [/^That bank account is already linked$/, "ಆ ಬ್ಯಾಂಕ್ ಖಾತೆ ಈಗಾಗಲೇ ಜೋಡಿಸಲಾಗಿದೆ", "वह बैंक खाता पहले से जुड़ा है"],
+  [/^All available banks are linked$/, "ಲಭ್ಯವಿರುವ ಎಲ್ಲಾ ಬ್ಯಾಂಕ್‌ಗಳು ಜೋಡಣೆಯಾಗಿವೆ", "सभी उपलब्ध बैंक जुड़ चुके हैं"],
+  [/^Bank account linked$/, "ಬ್ಯಾಂಕ್ ಖಾತೆ ಜೋಡಿಸಲಾಗಿದೆ", "बैंक खाता जुड़ गया"],
+  [/^Enter their name$/, "ಅವರ ಹೆಸರು ನಮೂದಿಸಿ", "उनका नाम लिखें"],
+  [/^Enter a 10-digit mobile number$/, "10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ", "10 अंकों का मोबाइल नंबर लिखें"],
+  [/^The trusted person must be someone else$/, "ನಂಬಿಕಸ್ಥ ವ್ಯಕ್ತಿ ಬೇರೆಯವರಾಗಿರಬೇಕು", "भरोसेमंद व्यक्ति कोई दूसरा होना चाहिए"],
+  [/^Choose Family or Friend$/, "ಕುಟುಂಬ ಅಥವಾ ಸ್ನೇಹಿತ ಆಯ್ಕೆಮಾಡಿ", "परिवार या दोस्त चुनें"],
+  [/^Enter their age \(18 or more\)$/, "ಅವರ ವಯಸ್ಸು ನಮೂದಿಸಿ (18 ಅಥವಾ ಹೆಚ್ಚು)", "उनकी उम्र लिखें (18 या अधिक)"],
+  [/^No trusted person is waiting to confirm$/, "ದೃಢೀಕರಣಕ್ಕೆ ಕಾಯುತ್ತಿರುವ ನಂಬಿಕಸ್ಥ ವ್ಯಕ್ತಿ ಇಲ್ಲ", "किसी भरोसेमंद व्यक्ति की पुष्टि बाकी नहीं है"],
+  [/^That code is not right$/, "ಆ ಕೋಡ್ ಸರಿಯಿಲ್ಲ", "वह कोड सही नहीं है"],
+  [/^Trusted person added$/, "ನಂಬಿಕಸ್ಥ ವ್ಯಕ್ತಿಯನ್ನು ಸೇರಿಸಲಾಗಿದೆ", "भरोसेमंद व्यक्ति जुड़ गया"],
+  [/^You already shared your UPI history$/, "ನೀವು ಈಗಾಗಲೇ UPI ಇತಿಹಾಸ ಹಂಚಿಕೊಂಡಿದ್ದೀರಿ", "आप अपना UPI इतिहास पहले ही साझा कर चुके हैं"],
+  [/^No UPI transactions were found for this mobile number$/, "ಈ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಗೆ ಯಾವುದೇ UPI ವಹಿವಾಟು ಸಿಗಲಿಲ್ಲ", "इस मोबाइल नंबर का कोई UPI लेनदेन नहीं मिला"],
+  [/^Nothing to revoke$/, "ಹಿಂಪಡೆಯಲು ಏನೂ ಇಲ್ಲ", "वापस लेने के लिए कुछ नहीं है"],
+  [/^Stopped sharing\. Your rating no longer counts it$/, "ಹಂಚಿಕೆ ನಿಲ್ಲಿಸಲಾಗಿದೆ. ನಿಮ್ಮ ರೇಟಿಂಗ್‌ನಲ್ಲಿ ಇನ್ನು ಅದನ್ನು ಪರಿಗಣಿಸುವುದಿಲ್ಲ", "साझा करना बंद किया। अब यह आपकी रेटिंग में नहीं गिना जाएगा"],
+  [/^(.+) UPI transactions added\. Rating: (.+)$/, "{1} UPI ವಹಿವಾಟುಗಳನ್ನು ಸೇರಿಸಲಾಗಿದೆ. ರೇಟಿಂಗ್: {2}", "{1} UPI लेनदेन जुड़े। रेटिंग: {2}"],
+  [/^Your current PIN is wrong$/, "ನಿಮ್ಮ ಈಗಿನ PIN ತಪ್ಪು", "आपका मौजूदा PIN गलत है"],
+  [/^Your PIN was changed$/, "ನಿಮ್ಮ PIN ಬದಲಾಗಿದೆ", "आपका PIN बदल गया"],
+  [/^That UPI ID is not valid$/, "ಆ UPI ID ಸರಿಯಿಲ್ಲ", "वह UPI ID सही नहीं है"],
+  [/^That UPI ID is not valid\. Example: name@bank$/, "ಆ UPI ID ಸರಿಯಿಲ್ಲ. ಉದಾಹರಣೆ: name@bank", "वह UPI ID सही नहीं है। उदाहरण: name@bank"],
+  [/^Enter a valid UPI ID and a name$/, "ಸರಿಯಾದ UPI ID ಮತ್ತು ಹೆಸರು ನಮೂದಿಸಿ", "सही UPI ID और नाम लिखें"],
+  [/^Enter a UPI ID first$/, "ಮೊದಲು UPI ID ನಮೂದಿಸಿ", "पहले UPI ID लिखें"],
+  [/^Saved (.+)$/, "{1} ಉಳಿಸಲಾಗಿದೆ", "{1} सहेज लिया गया"],
+  [/^That is not a UPI payment code$/, "ಅದು UPI ಪಾವತಿ ಕೋಡ್ ಅಲ್ಲ", "वह UPI भुगतान कोड नहीं है"],
+  [/^That payment code has no valid UPI ID$/, "ಆ ಪಾವತಿ ಕೋಡ್‌ನಲ್ಲಿ ಸರಿಯಾದ UPI ID ಇಲ್ಲ", "उस भुगतान कोड में सही UPI ID नहीं है"],
+  [/^Camera scanning is not supported in this browser\. Paste the code below\.$/, "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಕ್ಯಾಮೆರಾ ಸ್ಕ್ಯಾನ್ ಇಲ್ಲ. ಕೋಡ್ ಅನ್ನು ಕೆಳಗೆ ಅಂಟಿಸಿ.", "इस ब्राउज़र में कैमरा स्कैन नहीं चलता। कोड नीचे पेस्ट करें।"],
+  [/^Camera permission was not given\. Paste the code below\.$/, "ಕ್ಯಾಮೆರಾ ಅನುಮತಿ ನೀಡಿಲ್ಲ. ಕೋಡ್ ಅನ್ನು ಕೆಳಗೆ ಅಂಟಿಸಿ.", "कैमरे की अनुमति नहीं दी गई। कोड नीचे पेस्ट करें।"],
+  [/^Paying (.+)$/, "{1} ಅವರಿಗೆ ಪಾವತಿ", "{1} को भुगतान"],
+  [/^Paying request from (.+)$/, "{1} ಅವರ ವಿನಂತಿಯನ್ನು ಪಾವತಿಸಲಾಗುತ್ತಿದೆ", "{1} के अनुरोध का भुगतान"],
+  [/^Enter your consumer number and amount$/, "ಗ್ರಾಹಕ ಸಂಖ್ಯೆ ಮತ್ತು ಮೊತ್ತ ನಮೂದಿಸಿ", "अपना उपभोक्ता नंबर और रकम लिखें"],
+  [/^Code copied$/, "ಕೋಡ್ ನಕಲಿಸಲಾಗಿದೆ", "कोड कॉपी हो गया"],
+  [/^Your code is (.+)$/, "ನಿಮ್ಮ ಕೋಡ್ {1}", "आपका कोड {1} है"],
+  [/^You cannot pay yourself$/, "ನಿಮಗೇ ನೀವು ಪಾವತಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ", "आप खुद को भुगतान नहीं कर सकते"],
+  [/^Choose a bank account$/, "ಬ್ಯಾಂಕ್ ಖಾತೆ ಆಯ್ಕೆಮಾಡಿ", "बैंक खाता चुनें"],
+  [/^Not enough balance in this account$/, "ಈ ಖಾತೆಯಲ್ಲಿ ಸಾಕಷ್ಟು ಹಣವಿಲ್ಲ", "इस खाते में पर्याप्त पैसे नहीं हैं"],
+  [/^Enter your consumer or mobile number \(4 to 30 letters or digits\)$/, "ಗ್ರಾಹಕ ಅಥವಾ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ (4 ರಿಂದ 30 ಅಕ್ಷರ ಅಥವಾ ಅಂಕಿ)", "उपभोक्ता या मोबाइल नंबर लिखें (4 से 30 अक्षर या अंक)"],
+  [/^VPN is on\. Turn it off to pay\.$/, "VPN ಆನ್ ಆಗಿದೆ. ಪಾವತಿಸಲು ಅದನ್ನು ಆಫ್ ಮಾಡಿ.", "VPN चालू है। भुगतान के लिए इसे बंद करें।"],
+  [/^Turn on location to pay\. TrustPath needs it for every payment\.$/, "ಪಾವತಿಸಲು ಲೊಕೇಶನ್ ಆನ್ ಮಾಡಿ. ಪ್ರತಿ ಪಾವತಿಗೂ TrustPath ಗೆ ಇದು ಬೇಕು.", "भुगतान के लिए लोकेशन चालू करें। हर भुगतान के लिए TrustPath को इसकी ज़रूरत है।"],
+  [/^Turn on location \(and allow it for this site\) to pay\.$/, "ಪಾವತಿಸಲು ಲೊಕೇಶನ್ ಆನ್ ಮಾಡಿ (ಈ ಸೈಟ್‌ಗೆ ಅನುಮತಿಸಿ).", "भुगतान के लिए लोकेशन चालू करें (और इस साइट को अनुमति दें)।"],
+  [/^This request no longer matches$/, "ಈ ವಿನಂತಿ ಇನ್ನು ಹೊಂದುತ್ತಿಲ್ಲ", "यह अनुरोध अब मेल नहीं खाता"],
+  [/^Add a trusted person before you pay\. This is needed for everyone above (.+)\.$/, "ಪಾವತಿಸುವ ಮೊದಲು ನಂಬಿಕಸ್ಥ ವ್ಯಕ್ತಿಯನ್ನು ಸೇರಿಸಿ. {1} ವರ್ಷ ಮೇಲ್ಪಟ್ಟ ಎಲ್ಲರಿಗೂ ಇದು ಅಗತ್ಯ.", "भुगतान से पहले एक भरोसेमंद व्यक्ति जोड़ें। {1} से अधिक उम्र के सभी लोगों के लिए यह ज़रूरी है।"],
+  [/^Payment failed$/, "ಪಾವತಿ ವಿಫಲವಾಗಿದೆ", "भुगतान नहीं हो सका"],
+  [/^Only TrustPath users can be asked for money in this demo$/, "ಈ ಡೆಮೊದಲ್ಲಿ TrustPath ಬಳಕೆದಾರರಿಂದ ಮಾತ್ರ ಹಣ ಕೇಳಬಹುದು", "इस डेमो में सिर्फ़ TrustPath वालों से पैसे माँगे जा सकते हैं"],
+  [/^You cannot request money from yourself$/, "ನಿಮ್ಮಿಂದಲೇ ಹಣ ಕೇಳಲು ಸಾಧ್ಯವಿಲ್ಲ", "आप खुद से पैसे नहीं माँग सकते"],
+  [/^You cannot report yourself$/, "ನಿಮ್ಮ ಮೇಲೆಯೇ ವರದಿ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ", "आप अपनी ही शिकायत नहीं कर सकते"],
+  [/^Files are too large\. Keep the total under 30 MB$/, "ಫೈಲ್‌ಗಳು ತುಂಬಾ ದೊಡ್ಡವು. ಒಟ್ಟು 30 MB ಒಳಗಿರಲಿ", "फ़ाइलें बहुत बड़ी हैं। कुल 30 MB से कम रखें"],
+  [/^The headline must be 5 to 100 characters$/, "ಶೀರ್ಷಿಕೆ 5 ರಿಂದ 100 ಅಕ್ಷರಗಳಿರಬೇಕು", "शीर्षक 5 से 100 अक्षरों का होना चाहिए"],
+  [/^The story must be 30 to 2000 characters$/, "ವಿವರ 30 ರಿಂದ 2000 ಅಕ್ಷರಗಳಿರಬೇಕು", "विवरण 30 से 2000 अक्षरों का होना चाहिए"],
+  [/^Choose what happened$/, "ಏನಾಯಿತು ಎಂದು ಆಯ್ಕೆಮಾಡಿ", "चुनें कि क्या हुआ"],
+  [/^The amount must be between ₹0 and ₹1,00,00,000$/, "ಮೊತ್ತ ₹0 ರಿಂದ ₹1,00,00,000 ಒಳಗಿರಬೇಕು", "रकम ₹0 से ₹1,00,00,000 के बीच होनी चाहिए"],
+  [/^Please confirm the story is true and may be published without your name$/, "ಘಟನೆ ನಿಜವೆಂದೂ, ನಿಮ್ಮ ಹೆಸರಿಲ್ಲದೆ ಪ್ರಕಟಿಸಬಹುದೆಂದೂ ದೃಢೀಕರಿಸಿ", "पुष्टि करें कि बात सच है और आपके नाम के बिना छापी जा सकती है"],
+  [/^You already have (.+) reports waiting for review$/, "ನಿಮ್ಮ {1} ವರದಿಗಳು ಈಗಾಗಲೇ ಪರಿಶೀಲನೆಗೆ ಕಾಯುತ್ತಿವೆ", "आपकी {1} शिकायतें पहले से जाँच के इंतज़ार में हैं"],
+  [/^Attach at most (.+) files$/, "ಗರಿಷ್ಠ {1} ಫೈಲ್‌ಗಳನ್ನು ಲಗತ್ತಿಸಿ", "अधिकतम {1} फ़ाइलें लगाएँ"],
+  [/^Each file must be 5 MB or smaller$/, "ಪ್ರತಿ ಫೈಲ್ 5 MB ಅಥವಾ ಕಡಿಮೆ ಇರಬೇಕು", "हर फ़ाइल 5 MB या उससे छोटी होनी चाहिए"],
+  [/^(.+) is not allowed\. Use PNG, JPG, WEBP or PDF files up to 5 MB$/, "{1} ಅನುಮತಿಯಿಲ್ಲ. 5 MB ವರೆಗಿನ PNG, JPG, WEBP ಅಥವಾ PDF ಬಳಸಿ", "{1} की अनुमति नहीं है। 5 MB तक की PNG, JPG, WEBP या PDF फ़ाइल लगाएँ"],
+  [/^Could not send the report\. Try again\.$/, "ವರದಿ ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.", "शिकायत नहीं भेजी जा सकी। फिर कोशिश करें।"],
+  [/^Sent to TrustPath for verification$/, "ಪರಿಶೀಲನೆಗಾಗಿ TrustPath ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ", "जाँच के लिए TrustPath को भेज दिया गया"],
+  [/^This device cannot be used with TrustPath UPI$/, "ಈ ಸಾಧನದಲ್ಲಿ TrustPath UPI ಬಳಸಲು ಸಾಧ್ಯವಿಲ್ಲ", "इस फ़ोन पर TrustPath UPI नहीं चल सकता"],
+  [/^Your UPI PIN was reset on this device$/, "ಈ ಸಾಧನದಲ್ಲಿ ನಿಮ್ಮ UPI PIN ಮರುಹೊಂದಿಸಲಾಗಿದೆ", "इस फ़ोन पर आपका UPI PIN रीसेट किया गया"],
+  [/^Bank linked and UPI PIN set on this device$/, "ಈ ಸಾಧನದಲ್ಲಿ ಬ್ಯಾಂಕ್ ಜೋಡಿಸಿ UPI PIN ಹೊಂದಿಸಲಾಗಿದೆ", "इस फ़ोन पर बैंक जुड़ा और UPI PIN बन गया"],
+  [/^(.+) account linked$/, "{1} ಖಾತೆ ಜೋಡಿಸಲಾಗಿದೆ", "{1} खाता जुड़ गया"],
+  [/^(.+) is now your trusted person$/, "{1} ಈಗ ನಿಮ್ಮ ನಂಬಿಕಸ್ಥ ವ್ಯಕ್ತಿ", "{1} अब आपके भरोसेमंद व्यक्ति हैं"],
+  [/^UPI history shared: (.+) transactions added to your rating$/, "UPI ಇತಿಹಾಸ ಹಂಚಲಾಗಿದೆ: {1} ವಹಿವಾಟುಗಳು ನಿಮ್ಮ ರೇಟಿಂಗ್‌ಗೆ ಸೇರಿವೆ", "UPI इतिहास साझा हुआ: {1} लेनदेन आपकी रेटिंग में जुड़े"],
+  [/^You stopped sharing your UPI history\. It no longer counts toward your rating$/, "ನೀವು UPI ಇತಿಹಾಸ ಹಂಚಿಕೆ ನಿಲ್ಲಿಸಿದ್ದೀರಿ. ಅದು ಇನ್ನು ರೇಟಿಂಗ್‌ಗೆ ಲೆಕ್ಕವಾಗುವುದಿಲ್ಲ", "आपने UPI इतिहास साझा करना बंद किया। अब यह आपकी रेटिंग में नहीं गिना जाएगा"],
+  [/^Your UPI PIN was changed$/, "ನಿಮ್ಮ UPI PIN ಬದಲಾಗಿದೆ", "आपका UPI PIN बदल गया"],
+  [/^We are calling (.+) to check a payment of (.+)$/, "{2} ಪಾವತಿ ಪರಿಶೀಲಿಸಲು {1} ಅವರಿಗೆ ಕರೆ ಮಾಡುತ್ತಿದ್ದೇವೆ", "{2} के भुगतान की जाँच के लिए हम {1} को कॉल कर रहे हैं"],
+  [/^TrustPath will call you to verify a payment of (.+)$/, "{1} ಪಾವತಿ ಪರಿಶೀಲಿಸಲು TrustPath ನಿಮಗೆ ಕರೆ ಮಾಡುತ್ತದೆ", "{1} के भुगतान की पुष्टि के लिए TrustPath आपको कॉल करेगा"],
+  [/^Blocked a payment of (.+) to (.+) \(risk (.+)\)$/, "{2} ಅವರಿಗೆ {1} ಪಾವತಿ ತಡೆಯಲಾಗಿದೆ (ಅಪಾಯ {3})", "{2} को {1} का भुगतान रोका गया (जोखिम {3})"],
+  [/^Paid (.+) to (.+)$/, "{2} ಅವರಿಗೆ {1} ಪಾವತಿಸಲಾಗಿದೆ", "{2} को {1} का भुगतान किया"],
+  [/^You confirmed a warn warning for this payment$/, "ಈ ಪಾವತಿಯ ಎಚ್ಚರಿಕೆಯನ್ನು ನೀವು ದೃಢೀಕರಿಸಿ ಮುಂದುವರಿದಿದ್ದೀರಿ", "आपने इस भुगतान की चेतावनी के बाद भी पुष्टि की"],
+  [/^You confirmed a pause warning for this payment$/, "ಈ ಪಾವತಿಯ \"ನಿಲ್ಲಿ\" ಎಚ್ಚರಿಕೆಯನ್ನು ನೀವು ದೃಢೀಕರಿಸಿ ಮುಂದುವರಿದಿದ್ದೀರಿ", "आपने इस भुगतान की \"रुकें\" चेतावनी के बाद भी पुष्टि की"],
+  [/^Received (.+) from (.+)$/, "{2} ಅವರಿಂದ {1} ಬಂದಿದೆ", "{2} से {1} मिले"],
+  [/^(.+) requested (.+)$/, "{1} ಅವರು {2} ಕೇಳಿದ್ದಾರೆ", "{1} ने {2} माँगे हैं"],
+  [/^Your report "(.+)" was sent to TrustPath for verification$/, "ನಿಮ್ಮ ವರದಿ \"{1}\" ಪರಿಶೀಲನೆಗಾಗಿ TrustPath ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ", "आपकी शिकायत \"{1}\" जाँच के लिए TrustPath को भेजी गई"],
+  [/^Your trusted person approved the payment\. You can send it again\.$/, "ನಿಮ್ಮ ನಂಬಿಕಸ್ಥ ವ್ಯಕ್ತಿ ಪಾವತಿಗೆ ಒಪ್ಪಿದ್ದಾರೆ. ಮತ್ತೆ ಕಳುಹಿಸಬಹುದು.", "आपके भरोसेमंद व्यक्ति ने भुगतान को मंज़ूरी दी। आप दोबारा भेज सकते हैं।"],
+  [/^TrustPath verified your details\. You can send your payment again\.$/, "TrustPath ನಿಮ್ಮ ವಿವರ ಪರಿಶೀಲಿಸಿದೆ. ಮತ್ತೆ ಪಾವತಿ ಕಳುಹಿಸಬಹುದು.", "TrustPath ने आपका विवरण जाँच लिया। आप भुगतान दोबारा भेज सकते हैं।"],
+  [/^Your report "(.+)" was verified and published\. \+(.+) points$/, "ನಿಮ್ಮ ವರದಿ \"{1}\" ಪರಿಶೀಲಿಸಿ ಪ್ರಕಟಿಸಲಾಗಿದೆ. +{2} ಅಂಕಗಳು", "आपकी शिकायत \"{1}\" जाँचकर छापी गई। +{2} अंक"],
+  [/^Your report "(.+)" was not accepted: (.+)$/, "ನಿಮ್ಮ ವರದಿ \"{1}\" ಸ್ವೀಕರಿಸಲಾಗಿಲ್ಲ: {2}", "आपकी शिकायत \"{1}\" स्वीकार नहीं हुई: {2}"],
+  [/^No alerts yet\.$/, "ಇನ್ನೂ ಎಚ್ಚರಿಕೆಗಳಿಲ್ಲ.", "अभी कोई अलर्ट नहीं है।"],
+  [/^Credit cards & loans$/, "ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್ ಮತ್ತು ಸಾಲ", "क्रेडिट कार्ड और लोन"],
+  [/^Credit for you$/, "ನಿಮಗಾಗಿ ಸಾಲ ಸೌಲಭ್ಯ", "आपके लिए क्रेडिट"],
+  [/^Demo controls$/, "ಡೆಮೊ ನಿಯಂತ್ರಣಗಳು", "डेमो कंट्रोल"],
+  [/^Link your bank account$/, "ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಖಾತೆ ಜೋಡಿಸಿ", "अपना बैंक खाता जोड़ें"],
+  [/^Log in$/, "ಲಾಗಿನ್", "लॉग इन"],
+  [/^Manage your money$/, "ನಿಮ್ಮ ಹಣ ನಿರ್ವಹಿಸಿ", "अपने पैसे संभालें"],
+  [/^Money$/, "ಹಣ", "पैसे"],
+  [/^Offers & rewards$/, "ಕೊಡುಗೆಗಳು ಮತ್ತು ಬಹುಮಾನಗಳು", "ऑफ़र और इनाम"],
+  [/^Receipt$/, "ರಸೀದಿ", "रसीद"],
+  [/^Recharge & pay bills$/, "ರೀಚಾರ್ಜ್ ಮತ್ತು ಬಿಲ್ ಪಾವತಿ", "रीचार्ज और बिल भुगतान"],
+  [/^Reset your UPI PIN$/, "ನಿಮ್ಮ UPI PIN ಮರುಹೊಂದಿಸಿ", "अपना UPI PIN रीसेट करें"],
+  [/^Safety tips$/, "ಸುರಕ್ಷತಾ ಸಲಹೆಗಳು", "सुरक्षा के सुझाव"],
+  [/^Share your UPI history$/, "ನಿಮ್ಮ UPI ಇತಿಹಾಸ ಹಂಚಿಕೊಳ್ಳಿ", "अपना UPI इतिहास साझा करें"],
+  [/^Share your details with TrustPath UPI\?$/, "ನಿಮ್ಮ ವಿವರಗಳನ್ನು TrustPath UPI ಜೊತೆ ಹಂಚಿಕೊಳ್ಳುವುದೇ?", "क्या आप अपना विवरण TrustPath UPI से साझा करेंगे?"],
+  [/^Share your story$/, "ನಿಮ್ಮ ಅನುಭವ ಹಂಚಿಕೊಳ್ಳಿ", "अपनी आपबीती बताएँ"],
+  [/^Sign in to DigiLocker$/, "DigiLocker ಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ", "DigiLocker में साइन इन करें"],
+  [/^Transaction history$/, "ವಹಿವಾಟು ಇತಿಹಾಸ", "लेनदेन का इतिहास"],
+  [/^Trusted person$/, "ನಂಬಿಕಸ್ಥ ವ್ಯಕ್ತಿ", "भरोसेमंद व्यक्ति"],
+  [/^Verify your SIM$/, "ನಿಮ್ಮ SIM ಪರಿಶೀಲಿಸಿ", "अपना SIM जाँचें"],
+  [/^Welcome back$/, "ಮತ್ತೆ ಸ್ವಾಗತ", "वापसी पर स्वागत है"],
+  [/^You cannot use this app$/, "ನೀವು ಈ ಆ್ಯಪ್ ಬಳಸಲು ಸಾಧ್ಯವಿಲ್ಲ", "आप इस ऐप का इस्तेमाल नहीं कर सकते"],
+  [/^Your profile$/, "ನಿಮ್ಮ ಪ್ರೊಫೈಲ್", "आपकी प्रोफ़ाइल"],
+  [/^Your reports$/, "ನಿಮ್ಮ ವರದಿಗಳು", "आपकी शिकायतें"],
+  [/^You are sharing your UPI history$/, "ನೀವು ನಿಮ್ಮ UPI ಇತಿಹಾಸ ಹಂಚಿಕೊಳ್ಳುತ್ತಿದ್ದೀರಿ", "आप अपना UPI इतिहास साझा कर रहे हैं"],
+  [/^TrustPath wants to read your UPI transactions$/, "TrustPath ನಿಮ್ಮ UPI ವಹಿವಾಟುಗಳನ್ನು ಓದಲು ಬಯಸುತ್ತದೆ", "TrustPath आपके UPI लेनदेन पढ़ना चाहता है"],
+  [/^TrustPath points$/, "TrustPath ಅಂಕಗಳು", "TrustPath अंक"],
+  [/^Your TrustPath rating$/, "ನಿಮ್ಮ TrustPath ರೇಟಿಂಗ್", "आपकी TrustPath रेटिंग"],
+  [/^Verified UPI history$/, "ಪರಿಶೀಲಿತ UPI ಇತಿಹಾಸ", "जाँचा हुआ UPI इतिहास"],
+  [/^CIBIL score$/, "CIBIL ಸ್ಕೋರ್", "CIBIL स्कोर"],
+  [/^Personal loan$/, "ವೈಯಕ್ತಿಕ ಸಾಲ", "पर्सनल लोन"],
+  [/^UPI credit card$/, "UPI ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್", "UPI क्रेडिट कार्ड"],
+  [/^Gold loan$/, "ಚಿನ್ನದ ಸಾಲ", "गोल्ड लोन"],
+  [/^Rewards$/, "ಬಹುಮಾನಗಳು", "इनाम"],
+  [/^Offers$/, "ಕೊಡುಗೆಗಳು", "ऑफ़र"],
+  [/^Referrals$/, "ಶಿಫಾರಸುಗಳು", "रेफ़रल"],
+  [/^Pocket money$/, "ಪಾಕೆಟ್ ಮನಿ", "जेब खर्च"],
+  [/^Amount$/, "ಮೊತ್ತ", "रकम"],
+  [/^Paid to$/, "ಇವರಿಗೆ ಪಾವತಿ", "किसे भुगतान किया"],
+  [/^Received from$/, "ಇವರಿಂದ ಬಂದಿದೆ", "किससे मिले"],
+  [/^UPI ID$/, "UPI ID", "UPI ID"],
+  [/^Status$/, "ಸ್ಥಿತಿ", "स्थिति"],
+  [/^Date$/, "ದಿನಾಂಕ", "तारीख"],
+  [/^Account$/, "ಖಾತೆ", "खाता"],
+  [/^Consumer number$/, "ಗ್ರಾಹಕ ಸಂಖ್ಯೆ", "उपभोक्ता नंबर"],
+  [/^Transaction ID$/, "ವಹಿವಾಟು ID", "लेनदेन ID"],
+  [/^Risk check$/, "ಅಪಾಯ ಪರಿಶೀಲನೆ", "जोखिम जाँच"],
+  [/^Success$/, "ಯಶಸ್ವಿ", "सफल"],
+  [/^Allow$/, "ಸುರಕ್ಷಿತ", "सुरक्षित"],
+  [/^Warn$/, "ಎಚ್ಚರಿಕೆ", "चेतावनी"],
+  [/^Pause$/, "ನಿಲ್ಲಿಸಿ ಪರಿಶೀಲಿಸಿ", "रुककर जाँचें"],
+  [/^No transactions yet\.$/, "ಇನ್ನೂ ಯಾವುದೇ ವಹಿವಾಟು ಇಲ್ಲ.", "अभी कोई लेनदेन नहीं है।"],
+  [/^Welcome back, (.+)$/, "ಮತ್ತೆ ಸ್ವಾಗತ, {1}", "वापसी पर स्वागत है, {1}"],
+];
+
+function tr(text) {
+  if (lang === "en") return text;
+  for (const [pattern, kn, hi] of SERVER_TEXT) {
+    const m = text.match(pattern);
+    // each changing part is translated too, so the payee-rating reasons inside one line come through
+    if (m) return (lang === "kn" ? kn : hi).replace(/\{(\d)\}/g, (_, n) => m[n].split("; ").map(tr).join("; "));
+  }
+  return text; // anything new on the server shows in English until it is added here
+}
+
+const WORDS_RESULT = {
+  report_payee: ["Report this payee as a scam", "ಈ ವ್ಯಕ್ತಿಯನ್ನು ವಂಚಕ ಎಂದು ವರದಿ ಮಾಡಿ", "इस व्यक्ति की धोखेबाज़ के रूप में शिकायत करें"],
+  continue_anyway: ["Continue anyway", "ಆದರೂ ಮುಂದುವರಿಸಿ", "फिर भी जारी रखें"],
+  report_done: ["Thanks. The report has been recorded and will be checked.", "ಧನ್ಯವಾದಗಳು. ವರದಿ ದಾಖಲಾಗಿದೆ, ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ.", "धन्यवाद। शिकायत दर्ज हो गई है और इसकी जाँच होगी।"],
+  paid_to: ["Paid {a} to {p}", "{p} ಅವರಿಗೆ {a} ಪಾವತಿಸಲಾಗಿದೆ", "{p} को {a} का भुगतान हो गया"],
+  new_balance: ["Done. New balance {a}", "ಮುಗಿದಿದೆ. ಹೊಸ ಬ್ಯಾಲೆನ್ಸ್ {a}", "हो गया। नया बैलेंस {a}"],
+};
+Object.entries(WORDS_RESULT).forEach(([key, [en, kn, hi]]) => { T.en[key] = en; T.kn[key] = kn; T.hi[key] = hi; });
+let lang = "en";
+try { lang = localStorage.getItem("lang") || "en"; } catch (e) {}
+
+let me = null;
+let lastRequest = null;
+let loginPhone = "";
+let balanceShown = false;
+const shownAcc = new Set(); // bank accounts whose balance is revealed on the Money screen
+let mode = "pay";
+let requestId = null;
+let camStream = null;
+let camTimer = null;
+
+Object.assign(T.en, { ask_bot:"Ask the assistant", bot_ph:"Type your question",
+  ai_note:"AI is on: your question is sent to Anthropic's Claude. Never type your PIN or OTP.",
+  q_lost:"I lost money", q_otp:"Someone asked for my OTP", q_pay:"How do I send money?", q_risk:"Why was my payment paused?" });
+Object.assign(T.kn, { ask_bot:"ಸಹಾಯಕನನ್ನು ಕೇಳಿ", bot_ph:"ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಬರೆಯಿರಿ",
+  ai_note:"AI ಆನ್ ಇದೆ: ನಿಮ್ಮ ಪ್ರಶ್ನೆ Anthropic ನ Claude ಗೆ ಹೋಗುತ್ತದೆ. PIN ಅಥವಾ OTP ಬರೆಯಬೇಡಿ.",
+  q_lost:"ನನ್ನ ಹಣ ಹೋಗಿದೆ", q_otp:"ಯಾರೋ ನನ್ನ OTP ಕೇಳಿದರು", q_pay:"ಹಣ ಕಳುಹಿಸುವುದು ಹೇಗೆ?", q_risk:"ನನ್ನ ಪಾವತಿ ಏಕೆ ನಿಂತಿತು?" });
+Object.assign(T.hi, { ask_bot:"सहायक से पूछें", bot_ph:"अपना सवाल लिखें",
+  ai_note:"AI चालू है: आपका सवाल Anthropic के Claude को भेजा जाता है। PIN या OTP न लिखें।",
+  q_lost:"मेरे पैसे कट गए", q_otp:"किसी ने मेरा OTP माँगा", q_pay:"पैसे कैसे भेजें?", q_risk:"मेरा भुगतान क्यों रुका?" });
+Object.assign(T.en, { redeem:"Redeem points for cash", worth:"You can redeem {a} now", got_points:"+{n} points.", redeemed:"{a} added to your account" });
+Object.assign(T.kn, { redeem:"ಅಂಕಗಳನ್ನು ಹಣವಾಗಿ ಪಡೆಯಿರಿ", worth:"ಈಗ {a} ಪಡೆಯಬಹುದು", got_points:"+{n} ಅಂಕಗಳು.", redeemed:"{a} ನಿಮ್ಮ ಖಾತೆಗೆ ಸೇರಿಸಲಾಗಿದೆ" });
+Object.assign(T.hi, { redeem:"अंक भुनाकर पैसे पाएँ", worth:"अभी {a} भुना सकते हैं", got_points:"+{n} अंक।", redeemed:"{a} आपके खाते में जोड़े गए" });
+Object.assign(T.en, { face_title:"Face check", face_consent:"Your face is compared with the Aadhaar or PAN photo in your DigiLocker. The camera pictures are deleted after the check.", face_start:"Start camera", face_cancel:"Cancel", face_center:"Look straight at the camera", face_left:"Turn your head to your LEFT", face_right:"Turn your head to your RIGHT", face_no_face:"No face seen. Face the light", face_many:"Only one person in the picture", face_closer:"Come closer", face_banner:"Your face check is waiting for a TrustPath reviewer. Payments and security changes are off until then.", face_rejected:"Your face did not match your ID photo. You are not logged in.", face_ok:"Face verified. Payments are on.", face_nocam:"The camera could not be opened. Allow camera access and try again." });
+Object.assign(T.kn, { face_title:"ಮುಖ ಪರಿಶೀಲನೆ", face_consent:"ನಿಮ್ಮ ಮುಖವನ್ನು DigiLocker ನಲ್ಲಿರುವ ಆಧಾರ್ ಅಥವಾ PAN ಫೋಟೋ ಜೊತೆ ಹೋಲಿಸಲಾಗುತ್ತದೆ. ಪರಿಶೀಲನೆಯ ನಂತರ ಕ್ಯಾಮೆರಾ ಚಿತ್ರಗಳನ್ನು ಅಳಿಸಲಾಗುತ್ತದೆ.", face_start:"ಕ್ಯಾಮೆರಾ ಆರಂಭಿಸಿ", face_cancel:"ರದ್ದುಮಾಡಿ", face_center:"ನೇರವಾಗಿ ಕ್ಯಾಮೆರಾ ನೋಡಿ", face_left:"ನಿಮ್ಮ ತಲೆಯನ್ನು ನಿಮ್ಮ ಎಡಕ್ಕೆ ತಿರುಗಿಸಿ", face_right:"ನಿಮ್ಮ ತಲೆಯನ್ನು ನಿಮ್ಮ ಬಲಕ್ಕೆ ತಿರುಗಿಸಿ", face_no_face:"ಮುಖ ಕಾಣುತ್ತಿಲ್ಲ. ಬೆಳಕಿನ ಕಡೆ ಮುಖ ಮಾಡಿ", face_many:"ಚಿತ್ರದಲ್ಲಿ ಒಬ್ಬರು ಮಾತ್ರ ಇರಲಿ", face_closer:"ಹತ್ತಿರ ಬನ್ನಿ", face_banner:"ನಿಮ್ಮ ಮುಖ ಪರಿಶೀಲನೆ TrustPath ಪರಿಶೀಲಕರಿಗಾಗಿ ಕಾಯುತ್ತಿದೆ. ಅಲ್ಲಿಯವರೆಗೆ ಪಾವತಿ ಮತ್ತು ಭದ್ರತಾ ಬದಲಾವಣೆಗಳು ಬಂದ್.", face_rejected:"ನಿಮ್ಮ ಮುಖ ID ಫೋಟೋಗೆ ಹೊಂದಲಿಲ್ಲ. ನೀವು ಲಾಗಿನ್ ಆಗಿಲ್ಲ.", face_ok:"ಮುಖ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಪಾವತಿಗಳು ಚಾಲೂ.", face_nocam:"ಕ್ಯಾಮೆರಾ ತೆರೆಯಲಾಗಲಿಲ್ಲ. ಕ್ಯಾಮೆರಾ ಅನುಮತಿ ನೀಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ." });
+Object.assign(T.hi, { face_title:"चेहरे की जाँच", face_consent:"आपके चेहरे का मिलान DigiLocker में मौजूद आधार या PAN फ़ोटो से किया जाता है। जाँच के बाद कैमरे की तस्वीरें मिटा दी जाती हैं।", face_start:"कैमरा चालू करें", face_cancel:"रद्द करें", face_center:"सीधे कैमरे की ओर देखें", face_left:"अपना सिर अपनी बाईं ओर घुमाएँ", face_right:"अपना सिर अपनी दाईं ओर घुमाएँ", face_no_face:"चेहरा नहीं दिख रहा। रोशनी की ओर देखें", face_many:"तस्वीर में सिर्फ़ एक व्यक्ति हो", face_closer:"थोड़ा पास आएँ", face_banner:"आपके चेहरे की जाँच TrustPath जाँचकर्ता के पास रुकी है। तब तक भुगतान और सुरक्षा बदलाव बंद हैं।", face_rejected:"आपका चेहरा ID फ़ोटो से नहीं मिला। आप लॉग इन नहीं हुए हैं।", face_ok:"चेहरा सत्यापित हो गया। भुगतान चालू हैं।", face_nocam:"कैमरा नहीं खुल सका। कैमरे की अनुमति दें और फिर कोशिश करें।" });
+const t = (key) => (T[lang] && T[lang][key]) || T.en[key] || key;
+const rupees = (n) => "₹" + Number(n).toLocaleString("en-IN");
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const err = (id, msg) => { $(id).textContent = msg === "" ? "" : tr(msg || "Something went wrong"); };
+const initial = (s) => esc((s || "?").trim().charAt(0).toUpperCase());
+
+async function api(path, body) {
+  const opts = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+  const r = await fetch(path, opts);
+  let data = {};
+  try { data = await r.json(); } catch (e) {}
+  if (r.status === 403 && data.code === "device_blocked") showBlocked(data.message);
+  return { ok: r.ok, status: r.status, data };
+}
+
+// Device check. A real phone app reads this from the OS (Play Integrity / Key Attestation).
+// Here the verdict is simulated: the demo link below the login form flips it.
+function showBlocked(msg) {
+  if (msg) $("blocked-msg").textContent = tr(msg);
+  $("blocked").classList.remove("hidden");
+}
+function deviceVerdict() {
+  let bad = false;
+  try { bad = localStorage.getItem("tp_demo_tampered") === "1"; } catch (e) {}
+  return bad ? { verified_boot_state: "orange", bootloader_locked: false }
+             : { verified_boot_state: "green", bootloader_locked: true };
+}
+function setDemoTamper(on) {
+  try { localStorage.setItem("tp_demo_tampered", on ? "1" : "0"); } catch (e) {}
+  location.reload();
+}
+$("demo-clean").onclick = () => setDemoTamper(false);
+$("demo-tamper").onclick = () => setDemoTamper(true);
+
+function toast(msg) {
+  const el = $("toast");
+  el.textContent = tr(msg);
+  el.classList.remove("hidden");
+  clearTimeout(window.toastTimer);
+  window.toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
+}
+
+function translateHeadings() {
+  document.querySelectorAll("h1, h2, h3, .section-title, .sub-header, .sub-header span, .muted").forEach((el) => {
+    if (el.dataset.i18n) return;
+    el.childNodes.forEach((node) => {
+      if (node.nodeType !== 3 || !node.textContent.trim()) return;
+      if (node.en === undefined) node.en = node.textContent.trim();
+      node.textContent = tr(node.en);
+    });
+  });
+}
+
+function applyLang(code) {
+  lang = T[code] ? code : "en";
+  try { localStorage.setItem("lang", lang); } catch (e) {}
+  document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+  $("lang").value = lang;
+  translateHeadings();
+  setMode(mode);
+  if (me) renderMe(me);
+}
+
+// ---- Login screens ----
+
+function showLogin(step) {
+  if (step === "phone") resetting = false;
+  document.querySelectorAll(".lstep").forEach((el) => el.classList.toggle("hidden", el.id !== "lv-" + step));
+  $("app").classList.add("hidden");
+  $("view-login").classList.remove("hidden");
+}
+
+function resetDigiLocker() {
+  $("dl-signin").classList.remove("hidden");
+  $("dl-consent").classList.add("hidden");
+  $("dl-id").value = ""; $("dl-password").value = "";
+  $("err-dl").textContent = "";
+}
+
+document.querySelectorAll("[data-back]").forEach((b) => b.onclick = () => showLogin(b.dataset.back));
+
+$("form-phone").onsubmit = async (e) => {
+  e.preventDefault();
+  err("err-phone", "");
+  loginPhone = $("phone").value.trim();
+  const res = await api("/api/start", { phone: loginPhone });
+  if (!res.ok) return err("err-phone", res.data.error);
+  if (res.data.status === "pin") {
+    $("pin-name").textContent = tr("Welcome back, " + res.data.name);
+    showLogin("pin");
+  } else {
+    $("otp-phone").textContent = loginPhone;
+    $("sms-text").textContent = res.data.demo_sms;
+    $("otp").value = "";
+    showLogin("otp");
+  }
+};
+
+$("form-pin").onsubmit = async (e) => {
+  e.preventDefault();
+  err("err-pin", "");
+  const res = await api("/api/login/pin", { phone: loginPhone, pin: $("pin").value.trim() });
+  if (!res.ok) return err("err-pin", res.data.error);
+  $("pin").value = "";
+  await enter(res);
+};
+
+$("btn-fingerprint").onclick = async () => {
+  $("fp-status").textContent = "Place your finger on the sensor…";
+  await new Promise((r) => setTimeout(r, 1200));
+  const res = await api("/api/login/fingerprint", { phone: loginPhone });
+  $("fp-status").textContent = "";
+  if (!res.ok) return err("err-pin", res.data.error);
+  await enter(res);
+};
+
+$("btn-forgot").onclick = async () => {
+  resetting = true;
+  const res = await api("/api/reset/start", { phone: loginPhone });
+  if (!res.ok) return err("err-pin", res.data.error);
+  $("otp-phone").textContent = loginPhone;
+  $("sms-text").textContent = res.data.demo_sms;
+  $("otp").value = "";
+  showLogin("otp");
+};
+
+$("form-otp").onsubmit = async (e) => {
+  e.preventDefault();
+  err("err-otp", "");
+  const res = await api("/api/otp", { otp: $("otp").value.trim() });
+  if (!res.ok) return err("err-otp", res.data.error);
+  resetDigiLocker();
+  showLogin("dl");
+};
+
+$("form-dl").onsubmit = async (e) => {
+  e.preventDefault();
+  err("err-dl", "");
+  const res = await api("/api/digilocker", { dl_id: $("dl-id").value.trim(), dl_password: $("dl-password").value });
+  if (!res.ok) return err("err-dl", res.data.error);
+  $("dl-name").textContent = res.data.name;
+  $("dl-dob").textContent = res.data.dob;
+  $("dl-mobile").textContent = res.data.mobile;
+  $("dl-address").textContent = res.data.address;
+  $("dl-signin").classList.add("hidden");
+  $("dl-consent").classList.remove("hidden");
+};
+
+$("btn-allow").onclick = () => {
+  if (resetting) { $("newpin").value = ""; $("confirmpin").value = ""; return showLogin("setpin"); }
+  setUpiMode(false);
+  showLogin("bank");
+};
+
+// First-time setup: a first-time UPI user creates a PIN here; someone with UPI elsewhere keeps their PIN.
+let hasUpi = false, resetting = false;
+function setUpiMode(yes) {
+  hasUpi = yes;
+  $("upi-yes").classList.toggle("seg-on", yes);
+  $("upi-no").classList.toggle("seg-on", !yes);
+  $("bankpin").value = ""; $("bankpin2").value = ""; $("share-history").checked = false;
+  $("bankpin-label").textContent = yes ? "Your existing UPI PIN" : "Create your UPI PIN (4 to 6 digits)";
+  $("bank-help").textContent = yes ? "Your UPI PIN is the same in every app, so enter the one you already use."
+                                   : "Your PIN is asked when a bank account is added. Do not share it with anyone.";
+  $("confirm-box").classList.toggle("hidden", yes);
+  $("share-box").classList.toggle("hidden", !yes);
+}
+$("upi-yes").onclick = () => setUpiMode(true);
+$("upi-no").onclick = () => setUpiMode(false);
+
+$("form-bank").onsubmit = async (e) => {
+  e.preventDefault();
+  err("err-bank", "");
+  const pin = $("bankpin").value.trim();
+  if (!hasUpi && pin !== $("bankpin2").value.trim()) return err("err-bank", "The two PINs do not match");
+  const share = hasUpi && $("share-history").checked;
+  const res = await api("/api/link-bank", { bank: $("bank").value, pin, existing_upi: hasUpi });
+  if (!res.ok) return err("err-bank", res.data.error);
+  await enter(res, share ? openConsent : null);
+};
+
+$("form-setpin").onsubmit = async (e) => {
+  e.preventDefault();
+  err("err-setpin", "");
+  const a = $("newpin").value.trim(), b = $("confirmpin").value.trim();
+  if (a !== b) return err("err-setpin", "The two PINs do not match");
+  const res = await api("/api/set-pin", { pin: a });
+  if (!res.ok) return err("err-setpin", res.data.error);
+  await enter(res);
+};
+
+// ---- Face check ----
+let faceStream = null, faceRun = 0, faceSteps = [], faceAfter = null;
+
+// Every way in ends here: either straight into the app, or the camera first.
+async function enter(res, after) {
+  faceAfter = after || null;
+  if (res.data.status !== "face") return finishEntry();
+  stopFace();
+  faceSteps = res.data.steps;
+  faceSay("");
+  $("face-start").classList.remove("hidden");
+  showLogin("face");
+}
+
+async function finishEntry() {
+  stopFace();
+  await loadMe();
+  if (faceAfter) faceAfter();
+}
+
+function stopFace() {
+  faceRun++;
+  if (faceStream) faceStream.getTracks().forEach((track) => track.stop());
+  faceStream = null;
+  $("face-video").srcObject = null;
+}
+
+function faceSay(key) {
+  const text = key ? t(key) : "";
+  if ($("face-msg").textContent !== text) $("face-msg").textContent = text;
+}
+
+function faceStop(key) {
+  stopFace();
+  faceSay(key);
+}
+
+$("face-start").onclick = async () => {
+  stopFace();
+  const run = faceRun;
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: 640, height: 480 } });
+  } catch (e) { return faceSay("face_nocam"); }
+  if (run !== faceRun) return stream.getTracks().forEach((track) => track.stop());
+  faceStream = stream;
+  $("face-video").srcObject = stream;
+  $("face-start").classList.add("hidden");
+  faceCapture(run, faceSteps[0]);
+};
+
+$("face-cancel").onclick = () => { stopFace(); showLogin("phone"); };
+
+async function faceCapture(run, step) {
+  const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+  const video = $("face-video"), canvas = document.createElement("canvas");
+  while (run === faceRun) {
+    faceSay("face_" + step);
+    await pause(1200);  // time to read the instruction and move
+    if (run !== faceRun) return;
+    if (!video.videoWidth) continue;
+    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+    canvas.getContext("2d").drawImage(video, 0, 0);  // unmirrored, as the server expects
+    const res = await api("/api/face/frame", { image: canvas.toDataURL("image/jpeg", 0.85) });
+    if (run !== faceRun) return;
+    if (!res.ok) { faceStop(""); $("face-msg").textContent = tr(res.data.error || "Something went wrong"); return; }
+    const d = res.data;
+    if (d.status === "approved" || d.status === "review") return finishEntry();
+    if (d.status === "rejected") return faceStop("face_rejected");
+    step = d.step;
+    if (["no_face", "many", "closer"].includes(d.hint)) { faceSay("face_" + d.hint); await pause(1000); }
+  }
+}
+
+// While the reviewer has not decided, ask every few seconds.
+setInterval(async () => {
+  if (!me || !me.profile.face_pending) return;
+  const res = await api("/api/me");
+  if (!me) return;  // logged out while asking
+  if (res.status === 401) {
+    await $("logout").onclick();
+    return err("err-phone", res.data.error);
+  }
+  if (!res.ok || res.data.profile.face_pending) return;
+  renderMe(res.data);
+  toast(t("face_ok"));
+  if (me.profile.needs_trusted) openTrusted();
+}, 4000);
+
+// ---- Logged in app ----
+
+function showView(name) {
+  for (const v of VIEWS) $("view-" + v).classList.toggle("hidden", v !== name);
+  document.querySelectorAll("nav.bottom button").forEach((b) => b.classList.toggle("active", b.dataset.go === name));
+  $("app").querySelector(".fab").classList.toggle("hidden", ["send", "scan", "news", "report", "help"].includes(name));
+  if (name !== "scan") stopCam();
+  if (name === "news") loadNews();
+  if (name === "report") loadMyReports();
+  if (name === "help") showHelp();
+  translateHeadings();
+  if (name === "profile") refresh(); // picks up points awarded since the last refresh
+  window.scrollTo(0, 0);
+}
+
+function stars(n) {
+  if (!n) return `<span class="stars r0">${tr("Not rated")}</span>`;
+  return `<span class="stars r${n}" aria-label="${n} out of 5">${"★".repeat(n)}${"☆".repeat(5 - n)}</span>`;
+}
+
+let payeeTimer = 0, payeeSeq = 0;
+function showPayee() {
+  clearTimeout(payeeTimer);
+  const vpa = $("vpa").value.trim().toLowerCase();
+  const box = $("payee-card");
+  if (!/^[a-z0-9._-]{2,}@[a-z]{2,}$/.test(vpa)) { box.classList.add("hidden"); return; }
+  const seq = ++payeeSeq;
+  payeeTimer = setTimeout(async () => {
+    const res = await api("/api/payee", { vpa });
+    if (seq !== payeeSeq || !res.ok) return;  // a newer UPI ID was typed meanwhile
+    const d = res.data;
+    box.innerHTML = `<div class="ptop"><span>${esc(tr(d.name))}</span>${stars(d.rating)}</div>
+      <div class="muted">${esc(tr(d.label))}</div>
+      <ul>${d.reasons.map((r) => `<li class="${r.good === true ? "good" : r.good === false ? "badr" : "neu"}">${esc(tr(r.text))}</li>`).join("")}</ul>`;
+    box.classList.remove("hidden");
+  }, 300);
+}
+$("vpa").addEventListener("input", showPayee);
+
+function openSend(vpa, amount, reqId, payerName) {
+  setMode("pay");
+  $("vpa").value = vpa || "";
+  $("amount").value = amount || "";
+  $("ref").value = "";
+  updateRef();
+  showPayee();
+  requestId = reqId || null;
+  $("search").value = "";
+  $("search-results").classList.add("hidden");
+  $("result").classList.add("hidden");
+  $("pay-error").textContent = "";
+  if (reqId) toast("Paying request from " + payerName);
+  showView("send");
+}
+
+function setMode(m) {
+  mode = m;
+  $("mode-pay").classList.toggle("seg-on", m === "pay");
+  $("mode-req").classList.toggle("seg-on", m === "request");
+  $("pay").textContent = m === "pay" ? t("pay") : t("request");
+  $("account-box").classList.toggle("hidden", m === "request");
+  updateRef();
+}
+
+// The consumer number box only shows when paying a biller.
+function updateRef() {
+  const isBill = !!(me && me.billers && me.billers[$("vpa").value.trim().toLowerCase()]);
+  $("ref-box").classList.toggle("hidden", !isBill || mode === "request");
+}
+$("vpa").addEventListener("input", updateRef);
+
+$("mode-pay").onclick = () => setMode("pay");
+$("mode-req").onclick = () => setMode("request");
+
+function renderTxn(tx, i) {
+  const sign = tx.type === "sent" ? "−" : "+";
+  const cls = tx.type === "sent" ? "neg" : "pos";
+  const label = `${esc(tr(tx.type === "sent" ? "Paid to" : "Received from"))}: ${esc(tr(tx.with))}`;
+  const color = COLORS[tx.id % COLORS.length];
+  return `<div class="row" data-idx="${i}"><div class="who"><span class="cav sm" style="background:${color}">${initial(tx.with)}</span><div>${label}<div class="sub">${esc(tx.date)}</div></div></div>
+          <div class="${cls}">${sign}${rupees(tx.amount)}</div></div>`;
+}
+
+function trAlert(line) {
+  const cut = line.indexOf(" · ") + 3;
+  return line.slice(0, cut) + tr(line.slice(cut));
+}
+
+function showWorth(points) {
+  $("p-worth").textContent = t("worth").replace("{a}", rupees(Math.floor(points / 100) * 10));
+}
+
+function renderMe(data) {
+  me = data;
+  const p = data.profile;
+  $("avatar").textContent = initial(p.name);
+  $("hello").textContent = p.name.split(" ")[0];
+  $("hero-stars").innerHTML = stars(p.rating.rating);
+  $("chip-balance").setAttribute("aria-label", balanceShown ? "Hide balance" : "Show balance");
+  $("chip-balance-text").textContent = balanceShown
+    ? "₹ " + p.balance.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    : "₹ xx,xxxx.xx";
+  const eye = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>';
+  $("eye").innerHTML = eye + (balanceShown ? '<path d="M3 3l18 18"/>' : "") + "</svg>";
+  $("contacts").innerHTML = Object.entries(data.payees).map(([v, n], i) =>
+    `<button class="contact" data-vpa="${esc(v)}"><span class="cav ring${me.ratings[v] || 0}" style="background:${COLORS[i % COLORS.length]}">${initial(n)}</span><span class="cname">${esc(n)}</span>${stars(me.ratings[v])}</button>`
+  ).join("");
+  $("req-card").classList.toggle("hidden", !data.requests.length);
+  $("req-list").innerHTML = data.requests.map((r) =>
+    `<div class="row" data-req="${r.id}"><div>${esc(r.payee_name)} asks ${rupees(r.amount)}<div class="sub">${esc(r.note || "")}</div></div><div class="pos">Pay</div></div>`
+  ).join("");
+  $("alerts").innerHTML = data.alerts.length
+    ? data.alerts.map((a) => `<div class="row plain">${esc(trAlert(a))}</div>`).join("")
+    : `<div class="muted">${tr("No alerts yet.")}</div>`;
+  $("history-list").innerHTML = data.history.length
+    ? data.history.map(renderTxn).join("")
+    : `<div class="muted">${tr("No transactions yet.")}</div>`;
+  $("money-history").innerHTML = data.history.length
+    ? data.history.slice(0, 3).map(renderTxn).join("")
+    : `<div class="muted">${tr("No transactions yet.")}</div>`;
+  $("money-accounts").innerHTML = p.accounts.map((a, i) =>
+    `<div class="acct"><span class="blogo">${initial(a.bank)}</span>
+       <div class="acct-main"><div>${esc(a.bank)} ••••${esc(a.last4)}</div><div class="sub">Savings account</div></div>
+       <button class="alink" data-bal="${i}">${shownAcc.has(i) ? rupees(a.balance) : "Check balance"}</button></div>`).join("");
+  $("account").innerHTML = p.accounts.map((a, i) =>
+    `<option value="${i}">${esc(a.bank)} ••${esc(a.last4)} · ${rupees(a.balance)}</option>`).join("");
+  $("payees").innerHTML = Object.entries(data.payees)
+    .map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join("");
+  $("p-name").textContent = p.name;
+  $("p-points").textContent = p.points;
+  showWorth(p.points);
+  const t = p.trusted;
+  $("p-trusted").classList.toggle("hidden", p.age <= 60 && !t);
+  $("p-trusted").innerHTML = `<div class="muted">Trusted person</div>` + (t && t.status === "active"
+    ? `<div style="margin:6px 0">${esc(t.name)} (${esc(t.relation)}) · ${esc(t.phone)}. They get a call to check large payments to very low rated accounts.</div><button class="secondary" data-trusted>Change</button>`
+    : `<div style="margin:6px 0">${t ? "Waiting for " + esc(t.name) + " to confirm." : "Required for everyone above 60."}</div><button class="secondary" data-trusted>Add a trusted person</button>`);
+  $("home-trusted").classList.toggle("hidden", !p.needs_trusted);
+  const h = p.history;
+  $("p-history").innerHTML = h && h.status === "active"
+    ? `<div class="muted">Verified UPI history</div><div style="margin:6px 0">${h.txn_count} transactions over ${Math.round(h.age_days / 30)} months are counted in your rating.</div>
+       <button class="secondary" data-consent>Manage or stop sharing</button>`
+    : `<div class="muted">Verified UPI history</div><div style="margin:6px 0">Already use UPI in another app? Share your past transactions to raise your rating.</div>
+       <button class="secondary" data-consent>Share my UPI history</button>`;
+  $("p-rating").innerHTML = `<div class="muted">Your TrustPath rating</div><div style="font-size:22px">${stars(p.rating.rating)}</div>
+    <div class="muted">${esc(tr(p.rating.label))}. Other people see this when they pay you. Points and shared news stories do not change it.</div>
+    <ul class="pcard-list" style="list-style:none;padding:0;margin:8px 0 0;font-size:13.5px">${p.rating.reasons.map((r) => `<li>${r.good === true ? "✓" : r.good === false ? "✗" : "•"} ${esc(tr(r.text))}</li>`).join("")}</ul>`;
+  $("p-phone").textContent = p.phone;
+  $("p-vpa").textContent = p.vpa;
+  $("p-age").textContent = p.account_age_days + " days";
+  $("p-device").textContent = p.device_verified ? "Verified" : "Not verified";
+  translateHeadings();
+  $("face-banner").classList.toggle("hidden", !data.profile.face_pending);
+}
+
+// Fetch the home data. Returns false if the session has ended.
+async function refresh() {
+  const res = await api("/api/me");
+  if (!res.ok) { showLogin("phone"); return false; }
+  renderMe(res.data);
+  return true;
+}
+
+async function loadMe() {
+  if (!(await refresh())) return;
+  $("view-login").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  showView("home");
+  if (me.profile.needs_trusted && !me.profile.face_pending) openTrusted();
+}
+
+$("contacts").onclick = (e) => { const b = e.target.closest("[data-vpa]"); if (b) openSend(b.dataset.vpa); };
+$("search-results").onclick = (e) => { const b = e.target.closest("[data-vpa]"); if (b) openSend(b.dataset.vpa); };
+$("req-list").onclick = (e) => {
+  const row = e.target.closest("[data-req]");
+  if (!row) return;
+  const r = me.requests.find((x) => String(x.id) === row.dataset.req);
+  if (r) openSend(r.payee_vpa, r.amount, r.id, r.payee_name);
+};
+$("history-list").onclick = (e) => {
+  const row = e.target.closest("[data-idx]");
+  if (row) showReceipt(me.history[Number(row.dataset.idx)]);
+};
+
+$("search").oninput = async () => {
+  const q = $("search").value.trim();
+  const box = $("search-results");
+  if (!q || !me) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+  let html;
+  if (/^\d{10}$/.test(q)) {
+    const res = await api("/api/lookup", { phone: q });
+    html = res.ok
+      ? `<button class="result" data-vpa="${esc(res.data.vpa)}">${esc(res.data.name)}<small>${esc(res.data.vpa)}</small></button>`
+      : '<div class="pad muted">No TrustPath account for this number</div>';
+  } else {
+    const ql = q.toLowerCase();
+    const hits = Object.entries(me.payees).filter(([v, n]) => n.toLowerCase().includes(ql) || v.includes(ql));
+    html = hits.map(([v, n]) => `<button class="result" data-vpa="${esc(v)}">${esc(n)} ${stars(me.ratings[v])}<small>${esc(v)}</small></button>`).join("");
+    if (ql.includes("@") && !me.payees[ql]) html += `<button class="result" data-vpa="${esc(ql)}">Pay ${esc(ql)}</button>`;
+    if (!html) html = '<div class="pad muted">No match. Type a full UPI ID like name@bank</div>';
+  }
+  box.innerHTML = html;
+  box.classList.remove("hidden");
+};
+
+$("chip-balance").onclick = () => { balanceShown = !balanceShown; if (me) renderMe(me); };
+
+document.querySelectorAll("[data-pay]").forEach((el) => el.onclick = () => {
+  openSend(el.dataset.pay);
+  toast("Enter your consumer number and amount");
+});
+document.querySelectorAll("[data-go]").forEach((el) => {
+  el.addEventListener("click", () => {
+    if (el.dataset.go === "send") $("result").classList.add("hidden");
+    showView(el.dataset.go);
+  });
+});
+
+// ---- Money screen, request tile, demo info pages ----
+
+$("tile-request").onclick = () => { openSend(""); setMode("request"); };
+
+$("money-accounts").onclick = (e) => {
+  const b = e.target.closest("[data-bal]");
+  if (!b) return;
+  const i = Number(b.dataset.bal);
+  if (shownAcc.has(i)) shownAcc.delete(i); else shownAcc.add(i);
+  renderMe(me);
+};
+$("add-bank-btn").onclick = () => {
+  const linked = new Set(me.profile.accounts.map((a) => a.bank));
+  const left = ["Demo Bank", "Sample Bank", "Example Bank"].filter((b) => !linked.has(b));
+  if (!left.length) return toast("All available banks are linked");
+  $("addbank").innerHTML = left.map((b) => `<option>${esc(b)}</option>`).join("");
+  $("addbank-pin").value = ""; err("err-addbank", "");
+  $("form-addbank").classList.toggle("hidden");
+};
+$("form-addbank").onsubmit = async (e) => {
+  e.preventDefault();
+  const res = await api("/api/accounts", { bank: $("addbank").value, pin: $("addbank-pin").value.trim() });
+  if (!res.ok) return err("err-addbank", res.data.error);
+  $("form-addbank").classList.add("hidden");
+  toast("Bank account linked");
+  await refresh();
+};
+$("money-history").onclick = (e) => {
+  const row = e.target.closest("[data-idx]");
+  if (row) showReceipt(me.history[Number(row.dataset.idx)]);
+};
+
+const DEMO = "Demo screen only. TrustPath UPI is a hackathon prototype and does not offer this service.";
+const LOAN_SAFETY = "Apply only through your bank's official app. Never pay a fee to get a loan released.";
+const band = (s) => s >= 750 ? "Excellent" : s >= 700 ? "Good" : s >= 650 ? "Fair" : "Needs work";
+
+function infoFor(key) {
+  const p = me.profile;
+  const sent = me.history.filter((x) => x.type === "sent").length;
+  const code = "TP" + p.phone.slice(-4) + initial(p.name);
+  const pages = {
+    cibil: p.cibil
+      ? { title: "CIBIL score", sub: "Demo score", big: String(p.cibil),
+          body: [band(p.cibil), "A real score needs your PAN and your consent.", "Pay on time and keep credit card use low to keep a good score."] }
+      : { title: "CIBIL score", sub: "Demo score",
+          body: ["No score yet.", "New accounts have no credit history. A score appears after you have used credit for a while."] },
+    loan: { title: "Personal loan", sub: "Check your eligibility", body: [DEMO, LOAN_SAFETY] },
+    card: { title: "UPI credit card", sub: "Credit card made simple", body: [DEMO, LOAN_SAFETY] },
+    gold: { title: "Gold loan", sub: "Borrow against your gold", body: [DEMO, LOAN_SAFETY] },
+    offers: { title: "Offers", sub: "Demo offers",
+              body: ["₹10 back on your first bill payment.", "Free recharge reminder on every plan.", DEMO] },
+    referrals: { title: "Referrals", sub: "Your referral code", big: code,
+                 body: ["Share your code with friends and family.", DEMO],
+                 action: { label: "Copy code", run: async () => {
+                   try { await navigator.clipboard.writeText(code); toast("Code copied"); }
+                   catch (e) { toast("Your code is " + code); } } } },
+    pocket: { title: "Pocket money", sub: "Allowance for family",
+              body: ["Set a monthly allowance for a family member and limit what they can spend.", DEMO] },
+  };
+  return pages[key];
+}
+
+function showInfo(key) {
+  const d = infoFor(key);
+  $("info-title").textContent = d.title;
+  $("info-sub").textContent = d.sub || "";
+  $("info-big").textContent = d.big || "";
+  $("info-big").classList.toggle("hidden", !d.big);
+  $("info-body").innerHTML = d.body.map((x) => `<p>${esc(x)}</p>`).join("");
+  $("info-action").classList.toggle("hidden", !d.action);
+  if (d.action) { $("info-action").textContent = d.action.label; $("info-action").onclick = d.action.run; }
+  showView("info");
+}
+document.querySelectorAll("[data-info]").forEach((el) => el.addEventListener("click", () => showInfo(el.dataset.info)));
+
+// ---- Trusted person ----
+
+function openTrusted() {
+  const t = me.profile.trusted;
+  $("trusted-intro").textContent = "Pick someone you trust, preferably under 50. If you try to pay a very low rated account a large amount, we also call them to check it. They must confirm with a code.";
+  $("form-trusted").classList.remove("hidden"); $("trusted-confirm").classList.add("hidden"); $("trusted-done").classList.add("hidden");
+  ["t-name", "t-phone", "t-age", "t-pin", "t-code"].forEach((id) => $(id).value = "");
+  err("err-trusted", ""); err("err-tcode", "");
+  showView("trusted");
+}
+document.addEventListener("click", (e) => { if (e.target.closest("[data-trusted]")) openTrusted(); });
+
+$("form-trusted").onsubmit = async (e) => {
+  e.preventDefault();
+  const res = await api("/api/trusted", { name: $("t-name").value, phone: $("t-phone").value.trim(), relation: $("t-rel").value,
+                                          age: $("t-age").value, pin: $("t-pin").value.trim() });
+  if (!res.ok) return err("err-trusted", res.data.error);
+  $("form-trusted").classList.add("hidden");
+  $("trusted-confirm").classList.remove("hidden");
+  $("t-sms").textContent = res.data.demo_sms + (res.data.warning ? "\n" + res.data.warning : "");
+};
+$("t-confirm").onclick = async () => {
+  const res = await api("/api/trusted/confirm", { code: $("t-code").value.trim() });
+  if (!res.ok) return err("err-tcode", res.data.error);
+  toast("Trusted person added");
+  await refresh(); showView("profile");
+};
+
+// ---- Share UPI history (mock Account Aggregator) ----
+
+async function openConsent() {
+  const res = await api("/api/aa/consent");
+  const c = res.data.consent;
+  if (c && c.status === "active") {
+    $("consent-body").innerHTML = `<h3>You are sharing your UPI history</h3>
+      <div class="row plain"><div>Approved</div><div>${esc(c.approved)}</div></div>
+      <div class="row plain"><div>Transactions counted</div><div>${c.txn_count}</div></div>
+      <div class="row plain"><div>Consent expires</div><div>${esc(c.expires)}</div></div>
+      <button class="secondary" id="consent-revoke">Stop sharing (revoke)</button><div class="error" id="err-consent"></div>`;
+    $("consent-revoke").onclick = async () => {
+      const r = await api("/api/aa/revoke", {});
+      if (!r.ok) return err("err-consent", r.data.error);
+      toast("Stopped sharing. Your rating no longer counts it"); await refresh(); openConsent();
+    };
+  } else {
+    $("consent-body").innerHTML = `<h3>TrustPath wants to read your UPI transactions</h3>
+      <div class="row plain"><div>Why</div><div>To rate your account's trust level</div></div>
+      <div class="row plain"><div>What</div><div>Date, amount and credit or debit of UPI transactions</div></div>
+      <div class="row plain"><div>Period</div><div>Last ${res.data.months} months</div></div>
+      <div class="row plain"><div>Kept</div><div>Only the count and the first date</div></div>
+      <div class="row plain"><div>Access ends</div><div>${res.data.expiry_days} days after you approve</div></div>
+      <div class="muted" style="margin-top:8px">Not shared: your PIN, balances or who you paid. You can stop any time.${c && c.status === "revoked" ? " You stopped sharing earlier." : ""}</div>
+      <button class="primary" id="consent-approve">Approve</button>
+      <button class="secondary" data-go="profile">Not now</button><div class="error" id="err-consent"></div>`;
+    $("consent-approve").onclick = async () => {
+      const r = await api("/api/aa/approve", {});
+      if (!r.ok) return err("err-consent", r.data.error);
+      toast(r.data.consent.txn_count + " UPI transactions added. Rating: " + r.data.rating.rating + "/5");
+      await refresh(); showView("profile");
+    };
+  }
+  document.querySelectorAll("#consent-body [data-go]").forEach((el) => el.onclick = () => showView(el.dataset.go));
+  showView("consent");
+}
+document.addEventListener("click", (e) => { if (e.target.closest("[data-consent]")) openConsent(); });
+
+// ---- Receipt ----
+
+function showReceipt(tx) {
+  const rows = [
+    ["Amount", rupees(tx.amount)],
+    [tx.type === "sent" ? "Paid to" : "Received from", tx.with],
+    ["UPI ID", tx.vpa],
+    ["Status", tx.status],
+    ["Date", tx.date],
+    ["Account", tx.account],
+    ...(tx.ref ? [["Consumer number", tx.ref]] : []),
+    ["Transaction ID", "TP" + String(tx.id).padStart(8, "0")],
+    ["Risk check", tx.decision],
+  ];
+  $("receipt").innerHTML = rows.map(([k, v]) => `<div class="row"><div>${esc(tr(k))}</div><div>${esc(tr(String(v)))}</div></div>`).join("");
+  showView("receipt");
+}
+
+// ---- Pay and request ----
+
+const txnId = (tx) => "TP" + String(tx.id).padStart(8, "0");
+
+function sentPayments() {
+  return me.history.filter((tx) => tx.type === "sent").slice(0, 5);
+}
+
+function showHelp() {
+  $("help-txns").innerHTML = sentPayments().map((tx) =>
+    `<div class="row"><div>${esc(tx.with)}<div class="sub">${esc(tx.vpa)}<br>${esc(tx.date)} · ${txnId(tx)}</div></div><div>${rupees(tx.amount)}</div></div>`
+  ).join("") || `<div class="muted">${t("no_sent")}</div>`;
+  $("help-copy").classList.toggle("hidden", !sentPayments().length);
+}
+
+$("help-copy").onclick = async () => {
+  const text = sentPayments().map((tx) => `${tx.date} | ${rupees(tx.amount)} to ${tx.with} (${tx.vpa}) | ${txnId(tx)}`).join("\n");
+  try { await navigator.clipboard.writeText(text); toast(t("copied")); }
+  catch (e) { toast(t("copy_fail")); }
+};
+
+function showResult(d) {
+  $("result").classList.remove("hidden");
+  $("decision").textContent = d.paid ? t("paid_to").replace("{a}", rupees(d.amount)).replace("{p}", () => tr(d.payee)) : t("hl_" + d.decision);
+  $("decision").className = "decision " + d.decision;
+  $("message").textContent = d.message ? tr(d.message) : d.paid ? t("new_balance").replace("{a}", rupees(d.balance)) + (d.points ? " " + t("got_points").replace("{n}", d.points) : "") : "";
+  $("reasons").innerHTML = (d.reasons || []).map((r) => `<li>${esc(tr(r))}</li>`).join("");
+  const scored = typeof d.score === "number";
+  $("score").textContent = scored ? t("risk_of").replace("{n}", d.score) : "";
+  $("meter").classList.toggle("hidden", !scored);
+  if (scored) {
+    $("meter").firstElementChild.style.width = d.score + "%";
+    $("meter").firstElementChild.style.background = `var(--${d.decision.toLowerCase()})`;
+  }
+  $("result-help").classList.toggle("hidden", !["Warn", "Pause", "Protect"].includes(d.decision));
+  const canConfirm = !d.paid && (d.decision === "Warn" || d.decision === "Pause");
+  $("confirm").classList.toggle("hidden", !canConfirm);
+  $("report").classList.toggle("hidden", d.paid || ["Allow", "Limit", "Call", "Family"].includes(d.decision));
+}
+
+async function send(confirmed) {
+  $("pay-error").textContent = "";
+  const ticket = await api("/api/pay/token"); // single use, valid 30 seconds
+  const res = await api("/api/pay", { ...lastRequest, confirmed, token: ticket.data.token });
+  if (!res.ok) {
+    $("pay-error").textContent = tr(res.data.error || "Payment failed");
+    if (res.data.code === "trusted_required") openTrusted();
+    return;
+  }
+  showResult(res.data);
+  if (res.data.paid) {
+    $("vpa").value = ""; $("amount").value = "";
+    requestId = null;
+    SIGNALS.forEach((s) => $(s).checked = false);
+    await refresh();
+    showResult(res.data);
+  }
+}
+
+async function requestMoney() {
+  const res = await api("/api/request", { vpa: $("vpa").value.trim(), amount: $("amount").value });
+  if (!res.ok) { $("pay-error").textContent = tr(res.data.error); return; }
+  $("pay-error").textContent = "";
+  $("result").classList.remove("hidden");
+  $("decision").textContent = "Request sent";
+  $("decision").className = "decision Allow";
+  $("message").textContent = "Asked " + res.data.payee_name + " for " + rupees(res.data.amount) + ".";
+  $("reasons").innerHTML = ""; $("score").textContent = "";
+  $("meter").classList.add("hidden"); $("result-help").classList.add("hidden");
+  $("confirm").classList.add("hidden"); $("report").classList.add("hidden");
+  $("amount").value = "";
+}
+
+// Location must be on for every payment.
+function getLocation() {
+  return new Promise((resolve) => {
+    if (!navigator.geolocation) return resolve(null);
+    navigator.geolocation.getCurrentPosition(
+      (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }),
+      () => resolve(null), { timeout: 8000 });
+  });
+}
+
+$("pay").onclick = async () => {
+  if (mode === "request") return requestMoney();
+  $("pay-error").textContent = "";
+  const location = await getLocation();
+  if (!location) { $("pay-error").textContent = tr("Turn on location (and allow it for this site) to pay."); return; }
+  const signals = {};
+  SIGNALS.forEach((s) => signals[s] = $(s).checked);
+  lastRequest = { vpa: $("vpa").value.trim(), amount: $("amount").value,
+                  account: Number($("account").value), signals, request_id: requestId, location,
+                  ref: $("ref").value.trim() };
+  send(false);
+};
+
+$("confirm").onclick = () => send(true);
+
+$("redeem").onclick = async () => {
+  err("err-redeem", "");
+  const res = await api("/api/points/redeem", {});
+  if (!res.ok) return err("err-redeem", res.data.error);
+  toast(t("redeemed").replace("{a}", rupees(res.data.cash)));
+  await refresh();
+};
+
+// The server answers both traps with the same dull message and ends the session.
+async function springTrap(url, body) {
+  const res = await api(url, body);
+  await $("logout").onclick();
+  SIGNALS.forEach((s) => $(s).checked = false);
+  toast(res.data.error || "Temporary network error");
+}
+$("demo-bait").onclick = () => springTrap(INTERNAL_DEBUG.url, { key: INTERNAL_DEBUG.key });
+$("demo-tamper-report").onclick = () => springTrap("/v1/honeypot/tamper", { flags: ["frida_detected"] });
+
+$("report").onclick = async () => {
+  await api("/api/report", { vpa: lastRequest.vpa });
+  $("message").textContent = t("report_done");
+  $("report").classList.add("hidden");
+};
+
+$("save-contact").onclick = async () => {
+  const vpa = $("vpa").value.trim();
+  if (!vpa) return $("pay-error").textContent = tr("Enter a UPI ID first");
+  const label = prompt("Name for this contact");
+  if (!label) return;
+  const res = await api("/api/contacts", { vpa, name: label });
+  if (!res.ok) return $("pay-error").textContent = tr(res.data.error);
+  toast("Saved " + label);
+  await refresh();
+};
+
+// ---- Scan QR ----
+
+function stopCam() {
+  clearInterval(camTimer);
+  if (camStream) camStream.getTracks().forEach((tr) => tr.stop());
+  camStream = null;
+  $("cam").classList.add("hidden");
+}
+
+$("cam-start").onclick = async () => {
+  err("err-scan", "");
+  if (!("BarcodeDetector" in window)) return err("err-scan", "Camera scanning is not supported in this browser. Paste the code below.");
+  try { camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }); }
+  catch (e) { return err("err-scan", "Camera permission was not given. Paste the code below."); }
+  const v = $("cam");
+  v.srcObject = camStream;
+  v.classList.remove("hidden");
+  await v.play();
+  const detector = new BarcodeDetector({ formats: ["qr_code"] });
+  camTimer = setInterval(async () => {
+    const codes = await detector.detect(v).catch(() => []);
+    if (codes.length) useQr(codes[0].rawValue);
+  }, 400);
+};
+
+$("qr-use").onclick = () => useQr($("qr-text").value.trim());
+
+async function useQr(text) {
+  stopCam();
+  err("err-scan", "");
+  const res = await api("/api/qr", { data: text });
+  if (!res.ok) return err("err-scan", res.data.error);
+  openSend(res.data.vpa, res.data.amount);
+  if (res.data.name) toast("Paying " + res.data.name);
+}
+
+// ---- News and community reports ----
+
+const CAT_LABEL = { fraud: "Fraud alert", upi: "UPI", bank: "Banking & finance", community: "Community" };
+const STATUS_LABEL = { pending: "Waiting for review", approved: "Published", rejected: "Not accepted" };
+let newsItems = [];
+let newsFilter = "all";
+
+function fmtDate(iso) {
+  return new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+}
+
+function renderNews() {
+  const list = newsFilter === "all" ? newsItems : newsItems.filter((n) => n.category === newsFilter);
+  document.querySelectorAll("#news-filters .pill").forEach((b) => b.classList.toggle("on", b.dataset.f === newsFilter));
+  $("news-list").innerHTML = list.map((n) => {
+    const community = n.category === "community";
+    const link = /^https:\/\//.test(n.url) ? `<a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">Read more ›</a>` : "";
+    const loss = n.amount ? `<div class="ntip">Loss reported: ${rupees(n.amount)}</div>` : "";
+    const tip = n.tip ? `<div class="ntip"><b>What to do:</b> ${esc(n.tip)}</div>` : "";
+    return `<article class="ncard">
+      <div class="nmeta"><span class="ntag ${esc(n.category)}">${esc(CAT_LABEL[n.category] || n.category)}</span>${n.new ? '<span class="nnew">New</span>' : ""}<span>${esc(fmtDate(n.date))}</span></div>
+      <h3>${esc(n.title)}</h3><p>${esc(n.summary)}</p>${loss}${tip}
+      <div class="nfoot"><span class="${community ? "verified" : ""}">${community ? "✓ " : ""}${esc(n.source)}</span>${link}</div>
+    </article>`;
+  }).join("") || '<div class="card muted">Nothing here yet.</div>';
+}
+
+async function loadNews() {
+  const res = await api("/api/news");
+  if (!res.ok) { $("news-list").innerHTML = '<div class="card muted">Could not load the news. Try again.</div>'; return; }
+  newsItems = res.data.items;
+  $("news-note").textContent = "Curated by TrustPath. Last updated " + fmtDate(res.data.updated) + ". Each headline links to its original source.";
+  renderNews();
+}
+
+$("news-filters").onclick = (e) => {
+  const b = e.target.closest("[data-f]");
+  if (b) { newsFilter = b.dataset.f; renderNews(); }
+};
+
+async function loadMyReports() {
+  const res = await api("/api/news/mine");
+  const rows = res.ok ? res.data.reports : [];
+  $("my-reports").innerHTML = rows.map((r) => {
+    const extra = r.status === "approved" ? "+" + Number(r.points) + " points" : r.status === "rejected" ? esc(r.reason) : "";
+    return `<div class="row plain"><div>${esc(r.title)}<div class="sub">${esc(r.kind)} · ${esc(r.created)} · ${r.files} file${r.files === 1 ? "" : "s"}</div></div>
+      <div style="text-align:right"><span class="status ${esc(r.status)}">${esc(STATUS_LABEL[r.status])}</span><div class="sub">${extra}</div></div></div>`;
+  }).join("") || '<div class="muted">You have not sent any reports yet.</div>';
+}
+
+$("r-files").onchange = () => {
+  $("r-files-list").textContent = [...$("r-files").files].map((f) => f.name).join(", ");
+};
+
+$("r-submit").onclick = async () => {
+  err("err-report", "");
+  const files = [...$("r-files").files];
+  if (files.length > 5) return err("err-report", "Attach at most 5 files");
+  if (files.some((f) => f.size > 5 * 1024 * 1024)) return err("err-report", "Each file must be 5 MB or smaller");
+  const fd = new FormData();
+  fd.append("kind", $("r-kind").value);
+  fd.append("title", $("r-title").value);
+  fd.append("story", $("r-story").value);
+  fd.append("amount", $("r-amount").value);
+  fd.append("consent", $("r-consent").checked ? "yes" : "");
+  files.forEach((f) => fd.append("files", f));
+  const r = await fetch("/api/news/submit", { method: "POST", body: fd });
+  let data = {};
+  try { data = await r.json(); } catch (e) {}
+  if (!r.ok) return err("err-report", data.error || "Could not send the report. Try again.");
+  ["r-title", "r-story", "r-amount", "r-files"].forEach((id) => { $(id).value = ""; });
+  $("r-consent").checked = false;
+  $("r-files-list").textContent = "";
+  toast("Sent to TrustPath for verification");
+  await refresh();
+  loadMyReports();
+};
+
+// ---- Scam awareness hub ----
+
+function addBubble(who, text) {
+  const d = document.createElement("div");
+  d.className = "bubble " + who;
+  d.textContent = text;
+  $("chat").appendChild(d);
+  return d;
+}
+
+async function askBot(q, topic) {
+  const asked = addBubble("you", q);
+  const res = await api("/api/scam-hub", { q, topic, lang });
+  const d = res.data;
+  addBubble("bot", d.answer || "Something went wrong. Please call 1930.");
+  // screens only exist once logged in
+  if (d.screen && !$("app").classList.contains("hidden")) {
+    const btn = document.createElement("button");
+    btn.className = "alink";
+    btn.textContent = d.label + " ›";
+    btn.onclick = () => {
+      $("bot").close();
+      if (d.screen === "send") $("result").classList.add("hidden");
+      showView(d.screen);
+    };
+    $("chat").appendChild(btn);
+  }
+  $("chat").scrollTop = asked.offsetTop; // keep the question and the start of the answer in view
+}
+
+document.querySelectorAll("[data-bot]").forEach((el) => el.addEventListener("click", () => $("bot").showModal()));
+$("bot-close").onclick = () => $("bot").close();
+
+$("scam-send").onclick = () => {
+  const q = $("scam-q").value.trim();
+  if (!q) return;
+  $("scam-q").value = "";
+  askBot(q);
+};
+$("scam-q").addEventListener("keydown", (e) => { if (e.key === "Enter") $("scam-send").click(); });
+document.querySelectorAll("#chips [data-topic]").forEach((b) => b.onclick = () => askBot(b.textContent, b.dataset.topic));
+
+// ---- Profile ----
+
+$("logout").onclick = async () => {
+  await api("/api/logout", {});
+  me = null;
+  $("chat").innerHTML = "";
+  balanceShown = false;
+  shownAcc.clear();
+  $("result").classList.add("hidden");
+  $("phone").value = "";
+  showLogin("phone");
+};
+
+$("btn-change-pin").onclick = async () => {
+  err("err-change-pin", "");
+  const res = await api("/api/change-pin", { old: $("old-pin").value.trim(), new: $("new-pin").value.trim() });
+  if (!res.ok) return err("err-change-pin", res.data.error);
+  $("old-pin").value = ""; $("new-pin").value = "";
+  toast("Your PIN was changed");
+  await refresh();
+};
+
+$("lang").onchange = () => { applyLang($("lang").value); showPayee(); if (me) renderMe(me); };
+
+// Start on the login screen if nobody is logged in; otherwise go straight to home.
+(async () => {
+  applyLang(lang);
+  const dev = await api("/api/device/check", { verdict: deviceVerdict() });
+  if (!dev.ok) return;  // the blocked screen is already showing
+  api("/api/scam-hub").then((r) => { $("ai-note").classList.toggle("hidden", !r.data.ai); $("tips").innerHTML = (r.data.tips || []).map((x) => `<div class="row">${esc(x)}</div>`).join(""); });
+  const res = await api("/api/me");
+  if (res.ok) { renderMe(res.data); $("view-login").classList.add("hidden"); $("app").classList.remove("hidden"); showView("home"); if (res.data.profile.needs_trusted) openTrusted(); }
+  else showLogin("phone");
+})();
+</script>
+</body>
+</html>
