@@ -110,7 +110,7 @@
         <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
           <div class="text-xs text-slate-400">Payments Checked</div>
           <div id="kpiTotal" class="text-2xl font-bold text-white mt-0.5">0</div>
-          <div class="text-[11px] text-emerald-400 mt-0.5">Avg speed: 54 ms</div>
+          <div class="text-[11px] text-emerald-400 mt-0.5">Avg speed: 54 ms (example, not measured)</div>
         </div>
         <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
           <div class="text-xs text-slate-400">Money Saved (Held)</div>
@@ -125,7 +125,7 @@
         <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
           <div class="text-xs text-slate-400">Genuine Users Protected</div>
           <div class="text-2xl font-bold text-emerald-400 mt-0.5">99.68%</div>
-          <div class="text-[11px] text-slate-400 mt-0.5">False holds kept &le; 0.5%</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Example figures, not measured: false holds &le; 0.5%</div>
         </div>
       </section>
 
@@ -616,7 +616,7 @@
     // Text from the app is escaped as it comes in, because the views insert it as HTML.
     const esc = (v) => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
     const money = (n) => `₹${n.toLocaleString('en-IN')}`;
-    const ACTIONS = { Allow: 'The app allowed it', Warn: 'The app warned the customer', Pause: 'The app asked the customer to pause', Protect: 'The app stopped it', Call: 'The app asked for a phone check', Family: 'The app asked the trusted person', Limit: 'Over the new-account limit' };
+    const ACTIONS = { Allow: 'The app allowed it', Warn: 'The app warned the customer', Pause: 'The app asked the customer to pause', Protect: 'The app stopped it', Call: 'The app asked for a phone check', Family: 'The app asked the trusted person', Limit: 'Over the new-account limit', Hold: 'The app is holding it for a while' };
     const TRAPS = {
       HONEYPOT_TRAP: 'HONEYPOT TRAP: someone called the hidden bait route',
       RASP_TAMPER: 'Tampered app reported',

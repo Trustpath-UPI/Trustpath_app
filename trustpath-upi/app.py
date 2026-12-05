@@ -43,6 +43,13 @@ USERS = {
                 "account_age_days": 3, "device_verified": False, "cibil": None, "points": 0,  # new user: no credit history
                 "history_txns": 0, "state": "Karnataka", "created_at": None, "imported": None,
                 "dob": "2003-06-15", "trusted": None},
+    # For trying the scam demo controls: old verified account, no per-payment cap. The risk score still applies.
+    "tester": {"name": "Demo Tester", "phone": "9000000003", "pin": "3333", "verified": True,
+               "vpa": "tester@mockbank",
+               "accounts": [{"bank": "Demo Bank", "last4": "3333", "balance": 100000000}],
+               "account_age_days": 900, "device_verified": True, "cibil": 750, "points": 0,
+               "history_txns": 300, "state": "Karnataka", "created_at": None, "imported": None,
+               "dob": "1995-01-01", "trusted": None, "no_limits": True},
 }
 
 # Dummy DigiLocker accounts. The mobile number here must match the registered SIM.
@@ -137,6 +144,12 @@ AA_FILE = Path(__file__).parent / "aa_statements.json"
 AA_MONTHS, AA_EXPIRY_DAYS = 24, 90
 CONSENTS = {}  # username -> {status, approved, expires, txn_count, age_days}
 VERIFICATIONS = []  # TrustPath verification calls: {id, user, vpa, amount, status, created}
+# A risky payment is slowed down, not refused for ever. Both are in memory: a restart clears them.
+HOLD_SECONDS = int(os.environ.get("TRUSTPATH_HOLD_SECONDS", 3600))
+FLAG_SECONDS = 24 * 3600
+LIVE_SIGNALS = ("active_call", "screen_share", "sms_reader")
+FLAGGED = {}  # (username, vpa) -> when a risky payment was stopped with a live signal on
+HOLDS = {}  # (username, vpa, amount) -> when the hold started
 
 
 def log_in(name):
@@ -399,13 +412,13 @@ def body_of():
     return request.get_json(force=True, silent=True) or {}
 
 
-def parse_amount(raw):
+def parse_amount(raw, top=MAX_TXN):
     try:
         amount = int(raw)
     except (TypeError, ValueError):
         raise ValueError("Enter the amount in whole rupees")
-    if not 1 <= amount <= MAX_TXN:
-        raise ValueError(f"Amount must be between ₹1 and ₹{MAX_TXN:,}")
+    if not 1 <= amount <= top:
+        raise ValueError(f"Amount must be between ₹1 and ₹{top:,}")
     return amount
 
 
@@ -1091,6 +1104,43 @@ def limit_message(name, sender, vpa, amount):
     return None
 
 
+def soften(name, vpa, amount, signals, stats, reasons):
+    """For a score of 75+, or a payee recently blocked during a call. Blocks for good only with evidence
+    against the payee. Returns (decision, message)."""
+    if stats.get("merchant") and not stats.get("reports"):
+        reasons.append("Verified merchant: you can continue after checking")
+        return "Pause", None
+    if stats.get("reports") and payee_rating(vpa)["rating"] == 1:
+        return "Protect", "Someone may be guiding this payment. Stop and call 1930."
+    now = time.time()
+    if any(signals.get(k) for k in LIVE_SIGNALS):
+        FLAGGED[(name, vpa)] = now
+        return "Protect", "End any call, stop screen sharing and remove apps that read your SMS, then try again. If someone is guiding you, stop and call 1930."
+    if now - FLAGGED.get((name, vpa), -FLAG_SECONDS) < FLAG_SECONDS:
+        key = (name, vpa, amount)
+        if key not in HOLDS:
+            HOLDS[key] = now
+            notify(name, f"Held a payment of {rupees(amount)} to {payee_info(vpa)['name']} for your safety")
+        left = HOLD_SECONDS - (now - HOLDS[key])
+        if left > 0:
+            reasons.append("This payment was just stopped while a call, screen share or SMS reader was active")
+            return "Hold", f"This payment is on hold for your safety. Send it again in {int(left // 60) + 1} minutes to confirm it, or cancel it."
+        reasons.append("The safety hold is over. Check once more before you confirm")
+    return "Pause", None
+
+
+@app.post("/api/pay/cancel-hold")
+def cancel_hold():
+    name = session.get("user")
+    if current_user() is None:
+        return jsonify(error="Please log in first"), 401
+    body = body_of()
+    vpa = str(body.get("vpa", "")).strip().lower()
+    for key in [k for k in HOLDS if k[:2] == (name, vpa)]:
+        del HOLDS[key]
+    return jsonify(ok=True)
+
+
 @app.post("/api/pay")
 def pay():
     name = session.get("user")
@@ -1108,7 +1158,7 @@ def pay():
     if vpa == sender["vpa"]:
         return jsonify(error="You cannot pay yourself"), 400
     try:
-        amount = parse_amount(body.get("amount"))
+        amount = parse_amount(body.get("amount"), 10**9 if sender.get("no_limits") else MAX_TXN)
     except ValueError as e:
         return jsonify(error=str(e)), 400
     idx = body.get("account", 0)
@@ -1155,18 +1205,21 @@ def pay():
     score, reasons, payee = assess(name, sender, vpa, amount, signals)
     decision = decide(score, sender, amount)
     stats = payee_stats(vpa) or {}
-    # A genuine shop paid during an ordinary call must not be a dead end. Any report takes this away.
-    if decision == "Protect" and stats.get("merchant") and not stats.get("reports"):
-        decision = "Pause"
-        reasons.append("Verified merchant: you can continue after checking")
+    message = None
     if decision == "Pause" and score < 55:
         reasons.append("Payments over ₹10,000 from a new account need a phone-call confirmation")
+    # once blocked during a call, the payee stays on hold even if ending the call lowers the score
+    if decision == "Protect" or time.time() - FLAGGED.get((name, vpa), -FLAG_SECONDS) < FLAG_SECONDS:
+        decision, message = soften(name, vpa, amount, signals, stats, reasons)
 
     result = {"decision": decision, "score": score, "reasons": reasons,
               "payee": payee["name"], "amount": amount, "paid": False}
     if decision == "Protect":
         notify(name, f"Blocked a payment of {rupees(amount)} to {payee['name']} (risk {score})")
-        result["message"] = "Someone may be guiding this payment. Stop and call 1930."
+        result["message"] = message
+        return jsonify(result)
+    if decision == "Hold":  # confirming does not skip the wait
+        result["message"] = message
         return jsonify(result)
     if decision != "Allow" and not body.get("confirmed"):
         result["message"] = "Check the reasons above, then confirm to continue."
@@ -1175,6 +1228,8 @@ def pay():
     now = now_str()
     account["balance"] -= amount
     PAID_TO.setdefault(name, set()).add(vpa)
+    FLAGGED.pop((name, vpa), None)
+    HOLDS.pop((name, vpa, amount), None)
     record(name, {"id": next(IDS), "type": "sent", "with": payee["name"], "vpa": vpa, "amount": amount,
                   "date": now, "t": time.time(), "decision": decision, "status": "Success", "ref": ref,
                   "account": f"{account['bank']} ••{account['last4']}"})

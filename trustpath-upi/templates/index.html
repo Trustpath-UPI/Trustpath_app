@@ -37,7 +37,7 @@
   .scambtn { display: block; width: calc(100% - 28px); margin: 12px 14px; padding: 12px; border-radius: 12px; border: 1px solid var(--protect); background: #7f1d1d; color: #fff; font-weight: 700; cursor: pointer; }
   .steps li { margin-bottom: 10px; }
   .steps a { color: var(--accent); }
-  .Limit, .Family { color: var(--pause); } .Call { color: var(--warn); } .Allow { color: var(--allow); } .Warn { color: var(--warn); } .Pause { color: var(--pause); } .Protect { color: var(--protect); }
+  .Limit, .Family { color: var(--pause); } .Call { color: var(--warn); } .Allow { color: var(--allow); } .Warn { color: var(--warn); } .Pause, .Hold { color: var(--pause); } .Protect { color: var(--protect); }
   ul.reasons { padding-left: 18px; margin: 8px 0; font-size: 14px; }
   .checks { display:grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; font-size: 14px; }
   .checks label { margin: 0; color: var(--ink); display:flex; gap:6px; align-items:center; }
@@ -524,6 +524,7 @@
       <div class="muted" id="score"></div>
       <ul class="reasons" id="reasons"></ul>
       <button class="secondary hidden" id="confirm" data-i18n="continue_anyway">Continue anyway</button>
+      <button class="secondary hidden" id="cancel-hold" data-i18n="cancel_hold">Cancel this payment</button>
       <button class="secondary hidden" id="report" data-i18n="report_payee">Report this payee as a scam</button>
       <button class="secondary hidden" id="result-help" data-go="help" data-i18n="pressured">Someone is pressuring me or I already lost money</button>
     </div>
@@ -845,6 +846,9 @@ Object.assign(T.en, {
   "hl_Warn": "Be careful",
   "hl_Pause": "Stop and check first",
   "hl_Protect": "Payment blocked. Your money has not moved.",
+  "hl_Hold": "Payment on hold. Your money has not moved.",
+  "cancel_hold": "Cancel this payment",
+  "hold_cancelled": "Payment cancelled",
   "hl_Call": "Waiting for a phone check",
   "hl_Family": "Waiting for your trusted person",
   "hl_Limit": "Over the limit for a new account"
@@ -876,6 +880,9 @@ Object.assign(T.kn, {
   "hl_Warn": "ಎಚ್ಚರಿಕೆಯಿಂದಿರಿ",
   "hl_Pause": "ನಿಲ್ಲಿ, ಮೊದಲು ಪರಿಶೀಲಿಸಿ",
   "hl_Protect": "ಪಾವತಿ ತಡೆಯಲಾಗಿದೆ. ನಿಮ್ಮ ಹಣ ಹೋಗಿಲ್ಲ.",
+  "hl_Hold": "ಪಾವತಿಯನ್ನು ತಾತ್ಕಾಲಿಕವಾಗಿ ನಿಲ್ಲಿಸಲಾಗಿದೆ. ನಿಮ್ಮ ಹಣ ಹೋಗಿಲ್ಲ.",
+  "cancel_hold": "ಈ ಪಾವತಿಯನ್ನು ರದ್ದುಮಾಡಿ",
+  "hold_cancelled": "ಪಾವತಿ ರದ್ದಾಗಿದೆ",
   "hl_Call": "ಫೋನ್ ಪರಿಶೀಲನೆಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ",
   "hl_Family": "ನಿಮ್ಮ ನಂಬಿಕಸ್ಥ ವ್ಯಕ್ತಿಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ",
   "hl_Limit": "ಹೊಸ ಖಾತೆಯ ಮಿತಿ ಮೀರಿದೆ"
@@ -907,12 +914,19 @@ Object.assign(T.hi, {
   "hl_Warn": "सावधान रहें",
   "hl_Pause": "रुकें और पहले जाँच लें",
   "hl_Protect": "भुगतान रोक दिया गया। आपका पैसा नहीं गया है।",
+  "hl_Hold": "भुगतान अभी रोका गया है। आपका पैसा नहीं गया है।",
+  "cancel_hold": "यह भुगतान रद्द करें",
+  "hold_cancelled": "भुगतान रद्द किया गया",
   "hl_Call": "फ़ोन से जाँच का इंतज़ार है",
   "hl_Family": "आपके भरोसेमंद व्यक्ति का इंतज़ार है",
   "hl_Limit": "नए खाते की सीमा से अधिक"
 });
 // Risk reasons and result messages arrive from the server in English. {1}, {2}... are the parts that change.
 const SERVER_TEXT = [
+  [/^End any call, stop screen sharing and remove apps that read your SMS, then try again\. If someone is guiding you, stop and call 1930\.$/, "ಕರೆ ಮುಗಿಸಿ, ಸ್ಕ್ರೀನ್ ಹಂಚಿಕೆ ನಿಲ್ಲಿಸಿ, SMS ಓದುವ ಆ್ಯಪ್‌ಗಳನ್ನು ತೆಗೆದು, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. ಯಾರಾದರೂ ನಿಮಗೆ ಹೇಳಿ ಮಾಡಿಸುತ್ತಿದ್ದರೆ, ನಿಲ್ಲಿಸಿ 1930 ಗೆ ಕರೆ ಮಾಡಿ.", "कॉल खत्म करें, स्क्रीन शेयर बंद करें, SMS पढ़ने वाले ऐप हटाएँ, फिर दोबारा कोशिश करें। अगर कोई आपसे करवा रहा है तो रुकें और 1930 पर कॉल करें।"],
+  [/^This payment is on hold for your safety\. Send it again in (\d+) minutes to confirm it, or cancel it\.$/, "ನಿಮ್ಮ ಸುರಕ್ಷತೆಗಾಗಿ ಈ ಪಾವತಿಯನ್ನು ತಡೆಹಿಡಿಯಲಾಗಿದೆ. {1} ನಿಮಿಷಗಳ ನಂತರ ಮತ್ತೆ ಕಳುಹಿಸಿ ದೃಢೀಕರಿಸಿ, ಅಥವಾ ರದ್ದುಮಾಡಿ.", "आपकी सुरक्षा के लिए यह भुगतान रोका गया है। {1} मिनट बाद दोबारा भेजकर पुष्टि करें, या रद्द करें।"],
+  [/^This payment was just stopped while a call, screen share or SMS reader was active$/, "ಕರೆ, ಸ್ಕ್ರೀನ್ ಹಂಚಿಕೆ ಅಥವಾ SMS ಓದುವ ಆ್ಯಪ್ ಸಕ್ರಿಯವಾಗಿದ್ದಾಗ ಈ ಪಾವತಿಯನ್ನು ಈಗಷ್ಟೇ ತಡೆಯಲಾಗಿತ್ತು", "कॉल, स्क्रीन शेयर या SMS पढ़ने वाले ऐप के चालू रहते यह भुगतान अभी रोका गया था"],
+  [/^The safety hold is over. Check once more before you confirm$/, "ಸುರಕ್ಷತಾ ತಡೆಯ ಸಮಯ ಮುಗಿದಿದೆ. ದೃಢೀಕರಿಸುವ ಮೊದಲು ಮತ್ತೊಮ್ಮೆ ಪರಿಶೀಲಿಸಿ", "सुरक्षा रोक का समय पूरा हुआ। पुष्टि से पहले एक बार और जाँचें"],
   [/^Verified merchant: you can continue after checking$/, "ಪರಿಶೀಲಿತ ವ್ಯಾಪಾರಿ: ಪರಿಶೀಲಿಸಿದ ನಂತರ ಮುಂದುವರಿಯಬಹುದು", "सत्यापित व्यापारी: जाँचने के बाद आगे बढ़ सकते हैं"],
   [/^Payments and security changes are off until TrustPath checks your face$/, "TrustPath ನಿಮ್ಮ ಮುಖ ಪರಿಶೀಲಿಸುವವರೆಗೆ ಪಾವತಿ ಮತ್ತು ಭದ್ರತಾ ಬದಲಾವಣೆಗಳು ಬಂದ್", "TrustPath के चेहरा जाँचने तक भुगतान और सुरक्षा बदलाव बंद हैं"],
   [/^TrustPath could not verify your face\. You have been logged out$/, "TrustPath ಗೆ ನಿಮ್ಮ ಮುಖ ಪರಿಶೀಲಿಸಲು ಆಗಲಿಲ್ಲ. ನೀವು ಲಾಗ್ ಔಟ್ ಆಗಿದ್ದೀರಿ", "TrustPath आपके चेहरे की पुष्टि नहीं कर सका। आप लॉग आउट हो गए हैं"],
@@ -1866,11 +1880,12 @@ function showResult(d) {
   $("meter").classList.toggle("hidden", !scored);
   if (scored) {
     $("meter").firstElementChild.style.width = d.score + "%";
-    $("meter").firstElementChild.style.background = `var(--${d.decision.toLowerCase()})`;
+    $("meter").firstElementChild.style.background = `var(--${d.decision === "Hold" ? "pause" : d.decision.toLowerCase()})`;
   }
-  $("result-help").classList.toggle("hidden", !["Warn", "Pause", "Protect"].includes(d.decision));
+  $("result-help").classList.toggle("hidden", !["Warn", "Pause", "Protect", "Hold"].includes(d.decision));
   const canConfirm = !d.paid && (d.decision === "Warn" || d.decision === "Pause");
   $("confirm").classList.toggle("hidden", !canConfirm);
+  $("cancel-hold").classList.toggle("hidden", d.decision !== "Hold");
   $("report").classList.toggle("hidden", d.paid || ["Allow", "Limit", "Call", "Family"].includes(d.decision));
 }
 
@@ -1903,7 +1918,7 @@ async function requestMoney() {
   $("message").textContent = "Asked " + res.data.payee_name + " for " + rupees(res.data.amount) + ".";
   $("reasons").innerHTML = ""; $("score").textContent = "";
   $("meter").classList.add("hidden"); $("result-help").classList.add("hidden");
-  $("confirm").classList.add("hidden"); $("report").classList.add("hidden");
+  $("confirm").classList.add("hidden"); $("report").classList.add("hidden"); $("cancel-hold").classList.add("hidden");
   $("amount").value = "";
 }
 
@@ -1931,6 +1946,13 @@ $("pay").onclick = async () => {
 };
 
 $("confirm").onclick = () => send(true);
+$("cancel-hold").onclick = async () => {
+  const res = await api("/api/pay/cancel-hold", { vpa: lastRequest.vpa });
+  if (!res.ok) return;
+  $("result").classList.add("hidden");
+  $("vpa").value = ""; $("amount").value = "";
+  toast(t("hold_cancelled"));
+};
 
 $("redeem").onclick = async () => {
   err("err-redeem", "");

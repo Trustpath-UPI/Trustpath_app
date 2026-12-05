@@ -130,7 +130,7 @@ class AppEvent(BaseModel):
     payee: str = Field(..., max_length=320)
     amount: float = Field(..., gt=0)
     score: Optional[int] = Field(default=None, ge=0, le=100)
-    decision: Literal["Allow", "Warn", "Pause", "Protect", "Call", "Family", "Limit"]
+    decision: Literal["Allow", "Warn", "Pause", "Protect", "Call", "Family", "Limit", "Hold"]
     paid: bool
     reasons: List[str] = Field(default_factory=list, max_length=20)
     active_call: bool = False

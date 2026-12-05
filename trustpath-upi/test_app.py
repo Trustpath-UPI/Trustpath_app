@@ -24,7 +24,7 @@ def reset_state(tmp_path):
         dob="2003-06-15", trusted=None,
         accounts=[{"bank": "Demo Bank", "last4": "1111", "balance": 25000}])
     for store in (trustpath.PAID_TO, trustpath.TXNS, trustpath.PIN_FAILS, trustpath.CONTACTS,
-                  trustpath.NOTES, trustpath.REPORTS, trustpath.REPORTERS, trustpath.INBOUND, trustpath.VERIFICATIONS, trustpath.CONSENTS, trustpath.FAMILY_CALLS, trustpath.EARNED_ONCE):
+                  trustpath.NOTES, trustpath.REPORTS, trustpath.REPORTERS, trustpath.INBOUND, trustpath.VERIFICATIONS, trustpath.CONSENTS, trustpath.FAMILY_CALLS, trustpath.EARNED_ONCE, trustpath.FLAGGED, trustpath.HOLDS):
         store.clear()
     trustpath.REPORTS["helpdesk@mockbank"] = 6
     trustpath.REPORTS["kiran@mockbank"] = 1
@@ -1206,5 +1206,67 @@ def test_review_desk_gets_everything_from_the_app():
     admin.post("/api/admin/login", json={"password": trustpath.ADMIN_PASSWORD})
     q = admin.get("/api/admin/queue").get_json()
     assert next(p for p in q["payees"] if p["vpa"] == "shop.new@mockbank")["from_users"] == 1
-    assert {u["phone"] for u in q["users"]} == {"9000000001", "9000000002"}
+    assert {u["phone"] for u in q["users"]} == {"9000000001", "9000000002", "9000000003"}
     assert not any("pin" in u for u in q["users"])
+
+
+def test_tester_account_has_no_payment_cap_but_scam_signals_still_work():
+    with trustpath.app.test_client() as c:
+        c.post("/api/login/pin", json={"phone": "9000000003", "pin": "3333"})
+        body = {"vpa": "priya@mockbank", "amount": 500000, "location": {"lat": 12.9, "lng": 77.6}}
+        res = c.post("/api/pay", json={**body, "confirmed": True}).get_json()
+        assert res["paid"] is True and "error" not in res
+        risky = c.post("/api/pay", json={**body, "signals": {"active_call": True, "screen_share": True,
+                                                             "sms_reader": True}}).get_json()
+        assert risky["decision"] == "Protect" and risky["paid"] is False
+
+
+@pytest.fixture
+def new_payee():
+    # Two days old: 2 stars, so a large first payment still scores 75 with every phone signal off.
+    trustpath.PAYEES["friend.new@mockbank"] = {"name": "Friend", "account_age_days": 2, "txn_count": 1,
+                                              "senders_24h": 1, "states_24h": 1, "received_24h": 0}
+    yield "friend.new@mockbank"
+    del trustpath.PAYEES["friend.new@mockbank"]
+
+
+def test_risky_payment_is_blocked_during_a_call_then_held_then_allowed(client, new_payee):
+    body = {"vpa": new_payee, "amount": 12000}
+    during = pay(client, **body, signals={"active_call": True, "screen_share": True}, confirmed=True).get_json()
+    assert during["decision"] == "Protect" and "try again" in during["message"]
+    held = pay(client, **body, confirmed=True).get_json()  # confirming does not skip the wait
+    assert held["decision"] == "Hold" and held["paid"] is False
+    key = ("senior", new_payee, 12000)
+    trustpath.HOLDS[key] -= trustpath.HOLD_SECONDS
+    assert pay(client, **body).get_json()["decision"] == "Pause"
+    assert pay(client, **body, confirmed=True).get_json()["paid"] is True
+    assert not trustpath.HOLDS and not trustpath.FLAGGED
+
+
+def test_cancelling_a_hold_starts_the_wait_again(client, new_payee):
+    body = {"vpa": new_payee, "amount": 12000}
+    pay(client, **body, signals={"sms_reader": True, "active_call": True})
+    pay(client, **body)
+    trustpath.HOLDS[("senior", new_payee, 12000)] -= trustpath.HOLD_SECONDS
+    assert client.post("/api/pay/cancel-hold", json={"vpa": new_payee}).status_code == 200
+    assert pay(client, **body, confirmed=True).get_json()["decision"] == "Hold"
+    assert trustpath.app.test_client().post("/api/pay/cancel-hold", json={}).status_code in (401, 403)
+
+
+def test_new_payee_with_no_warning_signs_is_paused_not_blocked(client, new_payee):
+    d = pay(client, vpa=new_payee, amount=12000).get_json()
+    assert d["score"] >= 75 and d["decision"] == "Pause"
+    assert pay(client, vpa=new_payee, amount=12000, confirmed=True).get_json()["paid"] is True
+
+
+def test_blocked_during_a_call_is_held_even_when_the_score_drops(client):
+    body = {"vpa": "priya@mockbank", "amount": 12000}
+    assert pay(client, **body, signals={"active_call": True, "screen_share": True}).get_json()["decision"] == "Protect"
+    held = pay(client, **body, confirmed=True).get_json()
+    assert held["score"] < 75 and held["decision"] == "Hold" and held["paid"] is False
+    assert pay(client, vpa="priya@mockbank", amount=500, confirmed=True).get_json()["decision"] == "Hold"
+    trustpath.HOLDS[("senior", "priya@mockbank", 12000)] -= trustpath.HOLD_SECONDS
+    released = pay(client, **body).get_json()
+    assert released["decision"] == "Pause" and released["paid"] is False
+    assert not any("new account" in r for r in released["reasons"])
+    assert pay(client, **body, confirmed=True).get_json()["paid"] is True

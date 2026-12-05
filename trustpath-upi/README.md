@@ -6,6 +6,9 @@ picks one response: Allow, Warn, Pause, or Protect.
 
 ## Run
 
+Test account for the scam demo controls: mobile `9000000003`, PIN `3333` (no payment cap or new-account limits;
+the risk score still warns and blocks). Its face check needs an ID photo, saved on `/admin`.
+
 ```
 pip install flask pytest      # if not installed
 python app.py                 # open http://127.0.0.1:5000
@@ -39,11 +42,23 @@ python -m pytest -q           # run the tests
 | Payee account under 30 days | 15 |
 | Payee gets money from 100+ senders a day | 15 |
 
-Thresholds: 75+ Protect · 55–74 Pause · 30–54 Warn · under 30 Allow.
-A new account paying over ₹10,000 always needs a phone-call confirmation (Pause).
-Protect payments are never sent.
+Thresholds: 75+ high risk · 55–74 Pause · 30–54 Warn · under 30 Allow.
 
-Example: active call + first-time payee + ₹12,000 = 75 → Protect.
+What 75+ does:
+
+| Case | Result |
+|---|---|
+| Verified merchant with no reports | Pause |
+| Payee has reports and a 1-star rating | Protect (blocked) |
+| A call, screen share or SMS reader is active | Protect until it is ended, then try again |
+| Same payee within 24 hours of that block, at any score and amount | Hold for 1 hour (can be cancelled), then Pause |
+| Otherwise | Pause |
+
+For a demo, shorten the hold before starting the app: `$env:TRUSTPATH_HOLD_SECONDS = 60`.
+A new account paying over ₹10,000 always needs a phone-call confirmation (Pause).
+Protect and Hold payments are not sent.
+
+Example: active call + first-time payee + ₹12,000 = 75 → blocked until the call ends.
 
 ## Help assistant
 
