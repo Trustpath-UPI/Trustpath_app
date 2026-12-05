@@ -1299,3 +1299,10 @@ def test_paying_new_shops_does_not_count_as_new_people(client):
     trustpath.PAID_TO["senior"] = {"meena@mockbank": time.time()}
     d = pay(client, vpa=shop, amount=500, ref="AB1234").get_json()
     assert reason not in d["reasons"]
+
+
+def test_new_phone_and_a_new_payee_is_paused(client):
+    d = pay(client, vpa="priya@mockbank", amount=500, signals={"new_device": True}).get_json()
+    assert d["decision"] == "Pause" and "New or unverified device" in d["reasons"]
+    trustpath.PAID_TO["senior"] = {"priya@mockbank": 0}
+    assert pay(client, vpa="priya@mockbank", amount=500, signals={"new_device": True}).get_json()["decision"] == "Warn"

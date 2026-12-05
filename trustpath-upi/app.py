@@ -349,7 +349,7 @@ def assess(sender_name, sender, vpa, amount, signals):
         (amount >= LARGE, 20, "Large amount"),
         (signals.get("rushed_typing"), 10, "Typing was unusually fast"),
         (sender["account_age_days"] < NEW_ACCOUNT_DAYS, 15, "Your account is new"),
-        (not sender["device_verified"], 25, "New or unverified device"),
+        (signals.get("new_device") or not sender["device_verified"], 35, "New or unverified device"),
         (rating_pts, rating_pts, rating_text),
     ]
     reasons = [text for hit, _, text in checks if hit]

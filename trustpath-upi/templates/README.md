@@ -32,7 +32,7 @@ python -m pytest -q
 | Risk score, reasons, decisions | Real rules (see `assess` and `decide` in `app.py`) |
 | Payee reports, new-account limit, VPN block | Real rules, mock data |
 | Balances and payments | Mock (in memory, reset on restart) |
-| Active call, screen share, typing speed, VPN | Simulated with checkboxes |
+| Active call, screen share, new phone, typing speed, VPN | Simulated with checkboxes |
 | First-time SMS code | Simulated: the code is shown on screen as a demo SMS |
 | DigiLocker | Dummy page in the app. Checks the DigiLocker mobile number matches the verified SIM |
 | Fingerprint | Simulated: the button always passes. Only for verified users |
@@ -78,7 +78,7 @@ Tests: `python -m pytest -q` (51 tests).
 | Amount ≥ ₹10,000 | 20 |
 | Typing unusually fast | 10 |
 | Sender account under 30 days | 15 |
-| Device new or unverified | 25 |
+| Device new or unverified | 35 |
 | Payee reported by 2+ users | 30 |
 | Payee account under 30 days | 15 |
 | Payee gets money from 100+ senders a day | 15 |

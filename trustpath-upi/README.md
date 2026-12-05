@@ -23,7 +23,7 @@ python -m pytest -q           # run the tests
 | Risk score, reasons, decisions | Real rules (see `assess` and `decide` in `app.py`) |
 | Payee reports, new-account limit, VPN block | Real rules, mock data |
 | Balances and payments | Mock (in memory, reset on restart) |
-| Active call, screen share, typing speed, VPN | Simulated with checkboxes |
+| Active call, screen share, new phone, typing speed, VPN | Simulated with checkboxes |
 | Login (DigiLocker and OTP), device check, IVR call | Not built; the account flags are fixed in code |
 
 ## Scoring (from the TrustPath proposal)
@@ -38,7 +38,7 @@ python -m pytest -q           # run the tests
 | Amount ≥ ₹10,000 | 20 |
 | Typing unusually fast | 10 |
 | Sender account under 30 days | 15 |
-| Device new or unverified | 25 |
+| Device new or unverified | 35 |
 | Payee reported by 2+ users | 30 |
 | Payee account under 30 days | 15 |
 | Payee gets money from 100+ senders a day | 15 |

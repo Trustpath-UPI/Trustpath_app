@@ -706,6 +706,7 @@
       <div class="checks">
         <label><input type="checkbox" id="active_call"> Call is open</label>
         <label><input type="checkbox" id="screen_share"> Screen share on</label>
+        <label><input type="checkbox" id="new_device"> New phone (added this week)</label>
         <label><input type="checkbox" id="sms_reader"> Unknown app reading SMS</label>
         <label><input type="checkbox" id="rushed_typing"> Typing too fast</label>
         <label><input type="checkbox" id="vpn_on"> VPN is on</label>
@@ -783,7 +784,7 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const VIEWS = ["trusted", "consent", "home", "money", "info", "send", "scan", "receipt", "history", "news", "report", "scam", "help", "profile"];
-const SIGNALS = ["active_call", "screen_share", "sms_reader", "rushed_typing", "vpn_on", "delay_token"];
+const SIGNALS = ["active_call", "screen_share", "new_device", "sms_reader", "rushed_typing", "vpn_on", "delay_token"];
 const INTERNAL_DEBUG = { url: "/v1/internal/debug_token_bypass", key: "tp_dbg_9f4c1e7a2b" };
 const COLORS = ["#558b2f", "#8e24aa", "#455a64", "#e65100", "#00897b", "#c2185b", "#3949ab", "#6d4c41"];
 
