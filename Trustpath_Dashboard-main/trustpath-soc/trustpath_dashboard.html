@@ -90,6 +90,7 @@
           <button data-view="kyb" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white">4. Aadhaar &amp; Business KYB</button>
           <button data-view="desk" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white">5. Review Desk (from app) <span id="deskBadge" class="hidden ml-1 px-1.5 rounded-full bg-rose-600 text-white"></span></button>
           <button data-view="trail" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white">6. Money Trail</button>
+          <button data-view="ratings" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white">7. Account Ratings (A–F)</button>
         </div>
 
         <!-- Quick Test Scenarios -->
@@ -250,6 +251,45 @@
     </form>
     <div id="trailResult" aria-live="polite" class="space-y-4"></div>
       </section>
+      <!-- VIEW 7: INDIVIDUAL ACCOUNT TRUST RATING (A-F) -->
+      <section id="view-ratings" class="hidden space-y-4">
+        <p class="text-xs text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2"><strong>Made-up example accounts.</strong> The grades use hand-set rules and are not linked to the UPI app's star rating.</p>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold text-white">Individual Account Trust Ratings (Grade A–F &middot; 8 Criteria)</h2>
+            <p class="text-xs text-slate-400">Rates every bank account &amp; VPA separately from Live Payment Risk. High rating never whitelists live coercion or malware.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="ratingSearch" type="text" aria-label="Search account or VPA" placeholder="Search account or VPA..." class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 w-44" />
+            <button id="simHijackABtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white">Simulate Hijacked Grade-A</button>
+            <button id="simGenuineABtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">Simulate Genuine Call (Grade-A)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto max-h-[460px] overflow-y-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead class="bg-slate-950 text-slate-400 sticky top-0 z-10 border-b border-slate-800">
+                  <tr>
+                    <th class="px-3.5 py-2.5">Account / VPA</th>
+                    <th class="px-3.5 py-2.5">Age</th>
+                    <th class="px-3.5 py-2.5 text-right">24h Volume</th>
+                    <th class="px-3.5 py-2.5 text-right">Pass-Thru</th>
+                    <th class="px-3.5 py-2.5 text-center">Reports</th>
+                    <th class="px-3.5 py-2.5 text-right">Trust Grade</th>
+                  </tr>
+                </thead>
+                <tbody id="ratingsTableBody" class="divide-y divide-slate-800/80"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="ratingDetailCard" class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <!-- Filled dynamically -->
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -326,9 +366,83 @@
       }
     ];
 
+    const ACCOUNTS_DATA = [
+      {
+        id: 'acc1', acctNo: 'XXXX-XXXX-4812', vpa: 'sister.ananya@okicici', type: 'Personal',
+        ageDays: 2190, dormantBurst: false, volume24h: 50000, baselineVol: 22000,
+        passThroughPct: 2, fanIn24h: 2, reports1930: 0, friLevel: 0,
+        kybStatus: 'DigiLocker Verified', sharedDevices: 0, muleDensity: 0.0,
+        shockNote: 'Consistent 6-year personal history with zero complaints.'
+      },
+      {
+        id: 'acc2', acctNo: 'XXXX-XXXX-9034', vpa: 'local.kirana@okhdfcbank', type: 'Verified Business',
+        ageDays: 1460, dormantBurst: false, volume24h: 84000, baselineVol: 78000,
+        passThroughPct: 8, fanIn24h: 52, reports1930: 0, friLevel: 0,
+        kybStatus: 'Aadhaar + PAN + GSTIN', sharedDevices: 0, muleDensity: 0.01,
+        shockNote: 'High fan-in (52) is normal for a KYB-verified shop — zero false penalty.'
+      },
+      {
+        id: 'acc3', acctNo: 'XXXX-XXXX-7721', vpa: 'rajesh.oldacct@ybl', type: 'Personal',
+        ageDays: 1825, dormantBurst: false, volume24h: 12000, baselineVol: 15000,
+        passThroughPct: 5, fanIn24h: 2, reports1930: 0, friLevel: 0,
+        kybStatus: 'DigiLocker Verified', sharedDevices: 0, muleDensity: 0.0,
+        shockNote: 'Clean 5-year account. Click "Simulate Hijacked Grade-A" above to test live compromise.'
+      },
+      {
+        id: 'acc4', acctNo: 'XXXX-XXXX-3109', vpa: 'student.rented22@okaxis', type: 'Personal',
+        ageDays: 420, dormantBurst: true, volume24h: 190000, baselineVol: 3500,
+        passThroughPct: 89, fanIn24h: 28, reports1930: 2, friLevel: 2,
+        kybStatus: 'DigiLocker Verified', sharedDevices: 3, muleDensity: 0.68,
+        shockNote: 'Aged 420-day student account suddenly woke up with 28 senders and 89% 60-min cash-out.'
+      },
+      {
+        id: 'acc5', acctNo: 'XXXX-XXXX-1190', vpa: 'cbi.escrow.verify@ybl', type: 'Unverified Business',
+        ageDays: 3, dormantBurst: false, volume24h: 410000, baselineVol: 1000,
+        passThroughPct: 94, fanIn24h: 41, reports1930: 5, friLevel: 3,
+        kybStatus: 'Missing Mandatory KYB', sharedDevices: 5, muleDensity: 0.85,
+        shockNote: '3-day-old mule account impersonating authority with 5 active 1930 reports.'
+      }
+    ];
+
+    function computeAccountRating(acc) {
+      let score = 95;
+      // 1. Age
+      if (acc.ageDays < 30) score -= 22;
+      else if (acc.ageDays < 180) score -= 8;
+      // 2. Dormancy-to-Burst Shift
+      if (acc.dormantBurst) score -= 25;
+      // 3. Volume spike vs baseline
+      const ratio = acc.volume24h / Math.max(acc.baselineVol, 1000);
+      if (ratio >= 8) score -= 18;
+      else if (ratio >= 4) score -= 8;
+      // 4. 60-min Pass-through %
+      if (acc.passThroughPct >= 70) score -= 24;
+      else if (acc.passThroughPct >= 40) score -= 12;
+      // 5. Fan-in fairness (Personal vs Verified Business)
+      if (acc.type !== 'Verified Business' && acc.fanIn24h >= 15) score -= 18;
+      // 6. Reports & DoT FRI
+      score -= Math.min(35, acc.reports1930 * 10 + acc.friLevel * 6);
+      // 7. KYB Strength
+      if (acc.kybStatus.includes('Missing')) score -= 15;
+      // 8. Shared devices & mule ring density
+      if (acc.sharedDevices >= 2) score -= Math.min(18, acc.sharedDevices * 4);
+      if (acc.muleDensity >= 0.3) score -= 15;
+
+      score = Math.max(5, Math.min(98, Math.round(score)));
+      let grade = 'A', cls = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40', label = 'Trusted';
+      if (score < 35) { grade = 'F'; cls = 'bg-rose-500/20 text-rose-300 border-rose-500/40'; label = 'Critical Mule'; }
+      else if (score < 55) { grade = 'D'; cls = 'bg-orange-500/20 text-orange-300 border-orange-500/40'; label = 'High Risk'; }
+      else if (score < 72) { grade = 'C'; cls = 'bg-amber-500/20 text-amber-300 border-amber-500/40'; label = 'Watchlist'; }
+      else if (score < 85) { grade = 'B'; cls = 'bg-sky-500/20 text-sky-300 border-sky-500/40'; label = 'Good'; }
+      return { score, grade, cls, label };
+    }
+
     const state = {
       alerts: [...INITIAL_ALERTS],
       selectedIdx: 0,
+      accounts: ACCOUNTS_DATA.map(a => ({ ...a })),
+      selectedAccIdx: 2,
+      ratingSearch: '',
       filter: 'all',
       waves: [
         { id: 'WAVE-01', title: 'Fake CBI / Customs Digital Arrest Script', users: 8, banks: 3, time: '14 mins ago' }
@@ -582,6 +696,64 @@
       renderShields();
       renderNetwork();
       renderKYB();
+      renderRatings();
+    }
+
+    function renderRatings() {
+      const q = (state.ratingSearch || '').toLowerCase();
+      const list = state.accounts.map((acc, idx) => ({ acc, idx, r: computeAccountRating(acc) }))
+        .filter(({ acc }) => !q || acc.vpa.toLowerCase().includes(q) || acc.acctNo.toLowerCase().includes(q) || acc.type.toLowerCase().includes(q));
+
+      el('ratingsTableBody').innerHTML = list.map(({ acc, idx, r }) => `
+        <tr data-aidx="${idx}" class="rating-row cursor-pointer hover:bg-slate-800/60 ${idx === state.selectedAccIdx ? 'bg-slate-800/90' : ''}">
+          <td class="px-3.5 py-2.5">
+            <div class="font-semibold text-white">${acc.vpa}</div>
+            <div class="text-[10px] text-slate-400 font-mono">${acc.acctNo} &middot; ${acc.type}</div>
+          </td>
+          <td class="px-3.5 py-2.5 text-slate-300">${acc.ageDays.toLocaleString('en-IN')}d</td>
+          <td class="px-3.5 py-2.5 text-right font-semibold text-white">₹${acc.volume24h.toLocaleString('en-IN')}</td>
+          <td class="px-3.5 py-2.5 text-right ${acc.passThroughPct >= 70 ? 'text-rose-400 font-bold' : 'text-slate-300'}">${acc.passThroughPct}%</td>
+          <td class="px-3.5 py-2.5 text-center ${acc.reports1930 > 0 ? 'text-rose-400 font-bold' : 'text-emerald-400'}">${acc.reports1930}</td>
+          <td class="px-3.5 py-2.5 text-right">
+            <span class="px-2 py-0.5 rounded-lg border text-[11px] font-bold ${r.cls}">Grade ${r.grade} (${r.score})</span>
+          </td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('.rating-row').forEach(row => {
+        row.addEventListener('click', () => {
+          state.selectedAccIdx = Number(row.dataset.aidx);
+          renderRatings();
+        });
+      });
+
+      const acc = state.accounts[state.selectedAccIdx] || state.accounts[0];
+      const r = computeAccountRating(acc);
+      el('ratingDetailCard').innerHTML = `
+        <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-3">
+          <div>
+            <div class="text-[11px] font-mono text-slate-400">${acc.acctNo} &middot; ${acc.type}</div>
+            <h3 class="text-base font-bold text-white mt-0.5">${acc.vpa}</h3>
+          </div>
+          <span class="px-3 py-1 rounded-xl border text-xs font-bold ${r.cls}">Grade ${r.grade} &middot; ${r.score}/100</span>
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200">
+          <div class="text-[10px] uppercase tracking-wider font-bold text-amber-300 mb-1">Rating Assessment (${r.label})</div>
+          ${acc.shockNote}
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-[11px]">
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-2"><span class="text-slate-400 block">1. Account Age</span><strong class="text-white">${acc.ageDays.toLocaleString('en-IN')} days</strong></div>
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-2"><span class="text-slate-400 block">2. Dormancy Burst</span><strong class="${acc.dormantBurst ? 'text-rose-400' : 'text-emerald-400'}">${acc.dormantBurst ? 'YES (Sudden Spike)' : 'Normal'}</strong></div>
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-2"><span class="text-slate-400 block">3. 24h Vol / Baseline</span><strong class="text-white">₹${acc.volume24h.toLocaleString('en-IN')} / ₹${acc.baselineVol.toLocaleString('en-IN')}</strong></div>
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-2"><span class="text-slate-400 block">4. 60-Min Pass-Through</span><strong class="${acc.passThroughPct >= 70 ? 'text-rose-400' : 'text-emerald-400'}">${acc.passThroughPct}% forwarded</strong></div>
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-2"><span class="text-slate-400 block">5. 24h Unique Senders</span><strong class="text-white">${acc.fanIn24h} (${acc.type === 'Verified Business' ? 'Shop Fair' : 'Personal'})</strong></div>
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-2"><span class="text-slate-400 block">6. 1930 Reports / FRI</span><strong class="${acc.reports1930 > 0 ? 'text-rose-400' : 'text-emerald-400'}">${acc.reports1930} reports &middot; FRI ${acc.friLevel}/3</strong></div>
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-2"><span class="text-slate-400 block">7. Aadhaar / KYB</span><strong class="${acc.kybStatus.includes('Missing') ? 'text-rose-400' : 'text-emerald-400'}">${acc.kybStatus}</strong></div>
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-2"><span class="text-slate-400 block">8. Shared Device / Ring</span><strong class="${acc.sharedDevices >= 2 ? 'text-rose-400' : 'text-emerald-400'}">${acc.sharedDevices} devices &middot; ${Math.round(acc.muleDensity * 100)}% ring</strong></div>
+        </div>
+      `;
     }
 
     // Login / Logout (Single Position: Company Fraud Admin)
@@ -762,8 +934,47 @@
           t.className = 'nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white';
         });
         tab.className = 'nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white';
-        ['live', 'shields', 'network', 'kyb', 'desk', 'trail'].forEach(v => el(`view-${v}`).classList.toggle('hidden', v !== view));
+        ['live', 'shields', 'network', 'kyb', 'desk', 'trail', 'ratings'].forEach(v => el(`view-${v}`).classList.toggle('hidden', v !== view));
         if (view === 'desk' && !el('deskFrame').src) el('deskFrame').src = APP_ORIGIN + '/admin';
+      });
+    });
+
+    el('ratingSearch').addEventListener('input', (e) => {
+      state.ratingSearch = e.target.value;
+      renderRatings();
+    });
+
+    el('simHijackABtn').addEventListener('click', () => {
+      const target = state.accounts.find(a => a.id === 'acc3');
+      if (target) {
+        target.dormantBurst = true;
+        target.volume24h = 165000;
+        target.passThroughPct = 88;
+        target.fanIn24h = 22;
+        target.reports1930 = 1;
+        target.friLevel = 2;
+        target.sharedDevices = 3;
+        target.shockNote = 'RATING SHOCK (A -> F): Clean 5-yr account suddenly used in screen-share + unlocked bootloader scam. Live payment held (Score 95) & grade instantly downgraded!';
+        state.selectedAccIdx = state.accounts.indexOf(target);
+        addSim({
+          payee: target.vpa, amount: 50000, score: 95, status: 'Held (Grade-A Hijacked)',
+          badge: 'Hijacked Grade-A Account', category: 'held',
+          plainWhy: 'Even though rajesh.oldacct@ybl had a Grade-A 5-year history, live Screen Share + Unlocked Bootloader + Sudden Pass-Through fired 3 families. Held & account downgraded to Grade F!',
+          checks: { behaviour: '11x Volume Spike', device: 'Screen Share + Bootloader', network: 'Rating Shock A -> F', intent: 'Fake Police/Govt' },
+          flags: ['Rating Shock', 'Screen Share', 'Bootloader'], isRing: true, fanIn: 22, passthrough: '88%'
+        });
+      }
+    });
+
+    el('simGenuineABtn').addEventListener('click', () => {
+      state.selectedAccIdx = 0;
+      renderRatings();
+      addSim({
+        payee: 'sister.ananya@okicici', amount: 50000, score: 42, status: 'Allowed (Safe)',
+        badge: 'Genuine Call on Grade-A Account', category: 'safe',
+        plainWhy: 'Customer called an unsaved number while paying Grade-A verified family account. Only 1 clue fired -> Two-Clue Gate capped risk at 42 (Allowed) with zero grade penalty.',
+        checks: { behaviour: 'Normal', device: 'On Call Only (1 clue)', network: 'Grade A (95/100)', intent: 'Family' },
+        flags: ['Genuine Call Protected', 'Grade A'], isRing: false, fanIn: 2, passthrough: '2%'
       });
     });
 
