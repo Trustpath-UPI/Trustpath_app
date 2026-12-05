@@ -1124,7 +1124,7 @@ def soften(name, vpa, amount, signals, stats, reasons):
         left = HOLD_SECONDS - (now - HOLDS[key])
         if left > 0:
             reasons.append("This payment was just stopped while a call, screen share or SMS reader was active")
-            return "Hold", f"This payment is on hold for your safety. Send it again in {int(left // 60) + 1} minutes to confirm it, or cancel it."
+            return "Hold", f"This payment is on hold for your safety. Send it again in {int(-(-left // 60))} minutes to confirm it, or cancel it."
         reasons.append("The safety hold is over. Check once more before you confirm")
     return "Pause", None
 
