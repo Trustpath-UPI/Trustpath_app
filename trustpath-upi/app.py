@@ -107,7 +107,7 @@ REPORTERS = {}
 INBOUND = {}
 DAY = 24 * 3600
 
-# sender username -> payee VPAs already paid. Used to tell first-time payees apart.
+# sender username -> {payee VPA: when first paid}. Used to tell first-time payees apart.
 PAID_TO = {}
 
 # username -> list of transactions, newest first.
@@ -320,11 +320,19 @@ def payee_rating(vpa):
     return rate(payee_stats(vpa))
 
 
+def is_person(vpa):
+    return vpa not in BILLERS and not (payee_stats(vpa) or {}).get("merchant")
+
+
 def assess(sender_name, sender, vpa, amount, signals):
     """Each signal adds points to a 0-100 risk score, with a plain-words reason."""
     payee = payee_info(vpa)
     rating = payee_rating(vpa)
-    first_time = vpa not in PAID_TO.get(sender_name, set())
+    paid = PAID_TO.get(sender_name, {})
+    first_time = vpa not in paid
+    # people only: paying several new shops in a day is ordinary
+    another_new = first_time and is_person(vpa) and any(
+        time.time() - t < DAY and is_person(other) for other, t in paid.items())
     stars = rating["rating"]
     rating_pts = 15 if stars is None else {1: 60, 2: 35, 3: 10}.get(stars, 0)
     if signals.get("family_ok"):  # the trusted person approved: the rating counts for less, other signals still do
@@ -334,9 +342,10 @@ def assess(sender_name, sender, vpa, amount, signals):
                    else f"Payee rating is {stars}/5" + (": " + "; ".join(bad) if bad else ""))
     checks = [
         (signals.get("active_call"), 35, "A call is open during this payment"),
-        (signals.get("screen_share"), 20, "A screen-share app is running"),
+        (signals.get("screen_share"), 55, "A screen-share app is running"),
         (signals.get("sms_reader"), 25, "An unknown app is reading your SMS messages"),
         (first_time, 20, "First payment to this payee"),
+        (another_new, 25, "You already paid another new person in the last 24 hours"),
         (amount >= LARGE, 20, "Large amount"),
         (signals.get("rushed_typing"), 10, "Typing was unusually fast"),
         (sender["account_age_days"] < NEW_ACCOUNT_DAYS, 15, "Your account is new"),
@@ -1227,7 +1236,7 @@ def pay():
 
     now = now_str()
     account["balance"] -= amount
-    PAID_TO.setdefault(name, set()).add(vpa)
+    PAID_TO.setdefault(name, {}).setdefault(vpa, time.time())
     FLAGGED.pop((name, vpa), None)
     HOLDS.pop((name, vpa, amount), None)
     record(name, {"id": next(IDS), "type": "sent", "with": payee["name"], "vpa": vpa, "amount": amount,

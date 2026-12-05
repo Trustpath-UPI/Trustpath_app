@@ -277,7 +277,7 @@ def test_blocked_payment_is_recorded_as_alert(client):
 
 
 def test_small_known_payment_is_allowed_and_paid(client):
-    trustpath.PAID_TO["senior"] = {"ravi@mockbank"}  # already paid before, so not first-time
+    trustpath.PAID_TO["senior"] = {"ravi@mockbank": 0}  # already paid before, so not first-time
     d = pay(client, vpa="ravi@mockbank", amount=500).get_json()
     assert d["decision"] == "Allow"
     assert d["paid"] is True
@@ -1270,3 +1270,32 @@ def test_blocked_during_a_call_is_held_even_when_the_score_drops(client):
     assert released["decision"] == "Pause" and released["paid"] is False
     assert not any("new account" in r for r in released["reasons"])
     assert pay(client, **body, confirmed=True).get_json()["paid"] is True
+
+
+def test_screen_share_alone_pauses_and_with_a_new_payee_blocks(client):
+    trustpath.PAID_TO["senior"] = {"meena@mockbank": 0}
+    sharing = {"screen_share": True}
+    assert pay(client, vpa="meena@mockbank", amount=500, signals=sharing).get_json()["decision"] == "Pause"
+    trustpath.PAID_TO.clear()
+    assert pay(client, vpa="meena@mockbank", amount=500, signals=sharing).get_json()["decision"] == "Protect"
+
+
+def test_second_new_person_within_a_day_adds_points(client):
+    reason = "You already paid another new person in the last 24 hours"
+    first = pay(client, vpa="meena@mockbank", amount=500, confirmed=True).get_json()
+    assert first["paid"] and reason not in first["reasons"]
+    second = pay(client, vpa="priya@mockbank", amount=500).get_json()
+    assert reason in second["reasons"] and second["score"] >= 45
+    assert reason not in pay(client, vpa="meena@mockbank", amount=500).get_json()["reasons"]  # not new
+    trustpath.PAID_TO["senior"] = {"meena@mockbank": time.time() - trustpath.DAY - 60}
+    assert reason not in pay(client, vpa="priya@mockbank", amount=500).get_json()["reasons"]
+
+
+def test_paying_new_shops_does_not_count_as_new_people(client):
+    reason = "You already paid another new person in the last 24 hours"
+    shop = next(iter(trustpath.BILLERS))
+    trustpath.PAID_TO["senior"] = {shop: time.time()}
+    assert reason not in pay(client, vpa="priya@mockbank", amount=500).get_json()["reasons"]
+    trustpath.PAID_TO["senior"] = {"meena@mockbank": time.time()}
+    d = pay(client, vpa=shop, amount=500, ref="AB1234").get_json()
+    assert reason not in d["reasons"]

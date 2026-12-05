@@ -31,9 +31,10 @@ python -m pytest -q           # run the tests
 | Signal | Points |
 |---|---|
 | Active call open | 35 |
-| Screen-share app running | 20 |
+| Screen-share app running | 55 |
 | Unknown app reading SMS (simulated) | 25 |
 | First payment to this payee | 20 |
+| Another new person already paid in the last 24 hours | 25 |
 | Amount ≥ ₹10,000 | 20 |
 | Typing unusually fast | 10 |
 | Sender account under 30 days | 15 |
