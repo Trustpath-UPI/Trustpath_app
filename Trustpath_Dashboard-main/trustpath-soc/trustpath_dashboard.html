@@ -357,10 +357,10 @@
       },
       {
         id: 'TXN-84991', payee: 'token.hijack.mule@ybl', amount: 49900, score: 100, status: 'App Auto-Locked',
-        badge: 'Honeypot & Token Delay', category: 'honeypot',
-        plainWhy: 'Attacker decompiled the APK, attached Frida, delayed the verification token by 142s (limit 30s), and hit our decoy bait route. App auto-locked and logged attacker IP (103.21.58.194) & hardware key hash.',
-        checks: { behaviour: 'Token Delayed 142s', device: 'APK Tampered + Frida', network: 'Mule Ring (31 senders)', intent: 'Bait Route Hit' },
-        flags: ['Honeypot Trap', 'Token Delay', 'Root/Magisk'],
+        badge: 'Honeypot Trap', category: 'honeypot',
+        plainWhy: 'Attacker decompiled the APK, attached Frida, and hit our decoy bait route. App auto-locked and logged attacker IP (103.21.58.194) & hardware key hash.',
+        checks: { behaviour: 'Tampered App Used', device: 'APK Tampered + Frida', network: 'Mule Ring (31 senders)', intent: 'Bait Route Hit' },
+        flags: ['Honeypot Trap', 'Root/Magisk'],
         isRing: true, fanIn: 31, passthrough: '91%',
         forensics: { ip: '103.21.58.194 (AS55836)', hwKey: 'tee_8f2c...91b4', bait: '/v1/internal/debug_token_bypass' }
       }
@@ -1022,10 +1022,10 @@
 
     el('simHoneypotBtn').addEventListener('click', () => addSim({
       payee: 'token.replay@ybl', amount: 48000, score: 100, status: 'App Auto-Locked',
-      badge: 'Honeypot & Token Delay', category: 'honeypot',
-      plainWhy: 'Hacker decompiled the app, delayed the OTP token by 128s, and hit our decoy bait route. App auto-locked and sent attacker IP & hardware key hash.',
-      checks: { behaviour: 'Token Delayed 128s', device: 'Frida + Repackaged APK', network: 'Mule Ring', intent: 'Bait Route Hit' },
-      flags: ['Honeypot Trap', 'Token Delay'], isRing: true, fanIn: 34, passthrough: '93%',
+      badge: 'Honeypot Trap', category: 'honeypot',
+      plainWhy: 'Hacker decompiled the app and hit our decoy bait route. App auto-locked and sent attacker IP & hardware key hash.',
+      checks: { behaviour: 'Tampered App Used', device: 'Frida + Repackaged APK', network: 'Mule Ring', intent: 'Bait Route Hit' },
+      flags: ['Honeypot Trap'], isRing: true, fanIn: 34, passthrough: '93%',
       forensics: { ip: '103.21.58.194 (AS55836)', hwKey: 'tee_4b1a...72e9', bait: '/v1/internal/debug_token_bypass' }
     }));
 
