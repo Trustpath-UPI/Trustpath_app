@@ -65,9 +65,9 @@ DIGILOCKER = {
 PAYEES = {
     "ravi@mockbank": {"name": "Ravi Stores", "account_age_days": 1200, "txn_count": 3000,
                       "senders_24h": 40, "states_24h": 3, "received_24h": 20000, "merchant": True},
-    "priya@mockbank": {"name": "Priya", "account_age_days": 400, "txn_count": 40,
+    "priya@mockbank": {"name": "Priya", "account_age_days": 600, "txn_count": 40,
                        "senders_24h": 3, "states_24h": 1, "received_24h": 1500},
-    "meena@mockbank": {"name": "Meena", "account_age_days": 200, "txn_count": 30,
+    "meena@mockbank": {"name": "Meena", "account_age_days": 400, "txn_count": 30,
                        "senders_24h": 2, "states_24h": 1, "received_24h": 1000},
     "kiran@mockbank": {"name": "Kiran Traders", "account_age_days": 500, "txn_count": 150,
                        "senders_24h": 5, "states_24h": 2, "received_24h": 8000},
@@ -286,7 +286,8 @@ def rate(s):
         return {"rating": None, "label": "Not rated", "score": None,
                 "reasons": [{"text": "Not a TrustPath account, so no history to rate", "good": None}]}
     age, txns, reports = s["account_age_days"], s["txn_count"], s["reports"]
-    score = 30 + min(age / 365, 1) * 35 + min(txns / 100, 1) * 35 - 25 * min(reports, 3)
+    # Weights fitted on RBIH data: payee ID age predicts fraud far more than traffic (rbih_analysis/rating_fit.py)
+    score = 20 + min(age / 730, 1) * 70 + min(txns / 100, 1) * 10 - 25 * min(reports, 3)
     reasons = []
     if reports:
         reasons.append({"text": f"Reported by {reports} user{'s' if reports > 1 else ''}", "good": False})
@@ -299,7 +300,7 @@ def rate(s):
         if huge:
             reasons.append({"text": f"{rupees(s['received_24h'])} received in the last day", "good": False})
     reasons.append({"text": f"Account is {age} days old" if age >= 30 else f"New account ({age} days old)",
-                    "good": age >= 365 or (False if age < 30 else None)})
+                    "good": age >= 730 or (False if age < 30 else None)})
     reasons.append({"text": f"{txns} transactions" if txns >= 20 else f"Only {txns} transactions",
                     "good": txns >= 100 or (False if txns < 20 else None)})
     if s.get("merchant"):

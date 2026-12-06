@@ -59,6 +59,8 @@ For a demo, shorten the hold before starting the app: `$env:TRUSTPATH_HOLD_SECON
 A new account paying over ₹10,000 always needs a phone-call confirmation (Pause).
 Protect and Hold payments are not sent.
 
+Payee stars: 20 + up to 70 for UPI ID age (full at 2 years) + up to 10 for transactions − 25 per report (weights fitted on RBIH data, see `rate` in `app.py`).
+
 Example: active call + first-time payee + ₹12,000 = 75 → blocked until the call ends.
 
 ## Help assistant

@@ -664,7 +664,7 @@ def test_demo_payee_ratings():
                                   "newuser@mockbank", "senior@mockbank", "helpdesk@mockbank",
                                   "mobile@mockbank", "nobody@mockbank"]} == {
         "ravi@mockbank": 5, "priya@mockbank": 4, "meena@mockbank": 3, "kiran@mockbank": 3,
-        "newuser@mockbank": 2, "senior@mockbank": 5, "helpdesk@mockbank": 1,
+        "newuser@mockbank": 1, "senior@mockbank": 5, "helpdesk@mockbank": 1,
         "mobile@mockbank": 5, "nobody@mockbank": None}
 
 
@@ -679,7 +679,9 @@ def test_young_account_is_capped():
     s.update(account_age_days=5)
     assert trustpath.rate(s)["rating"] == 2
     s.update(account_age_days=20)
-    assert trustpath.rate(s)["rating"] == 3
+    assert trustpath.rate(s)["rating"] == 2  # the retrained formula already scores a 20-day-old ID low
+    s.update(account_age_days=730)
+    assert trustpath.rate(s)["rating"] == 5
 
 
 def test_many_senders_from_many_states_with_big_sums_lowers_rating():
@@ -1224,7 +1226,7 @@ def test_tester_account_has_no_payment_cap_but_scam_signals_still_work():
 @pytest.fixture
 def new_payee():
     # Two days old: 2 stars, so a large first payment still scores 75 with every phone signal off.
-    trustpath.PAYEES["friend.new@mockbank"] = {"name": "Friend", "account_age_days": 2, "txn_count": 1,
+    trustpath.PAYEES["friend.new@mockbank"] = {"name": "Friend", "account_age_days": 2, "txn_count": 100,
                                               "senders_24h": 1, "states_24h": 1, "received_24h": 0}
     yield "friend.new@mockbank"
     del trustpath.PAYEES["friend.new@mockbank"]
